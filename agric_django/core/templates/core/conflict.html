@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Updated by someone else · ARPMS{% endblock %}
+{% block heading %}Conflict{% endblock %}
+{% block content %}
+  <section class="panel max-w-2xl p-6">
+    <h1 class="text-2xl font-bold">Someone else just updated this record</h1>
+    <p class="mt-3">The paper "{{ submission.title }}" is now <strong>{{ submission.status }}</strong>. Your decision was not saved, so it did not overwrite their change.</p>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <a class="btn btn-garmp" href="{% url 'paper_detail' submission.submission_id %}">Reload the latest version</a>
+      <a class="btn btn-outline-secondary" href="{% url 'papers' %}">Back to papers</a>
+    </div>
+  </section>
+{% endblock %}

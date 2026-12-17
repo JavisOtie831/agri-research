@@ -1,0 +1,46 @@
+{% extends "core/base.html" %}
+{% block title %}Specializations · ARPMS{% endblock %}
+{% block heading %}Specializations{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'researchers' %}"><i class="bi bi-arrow-left"></i> Researchers</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Expertise</p>
+    <h1 class="mt-1 text-3xl">Specialization areas</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">Add the areas a researcher can be known for. They appear on the profile and on the staff ID.</p>
+  </div>
+  <div class="grid items-start gap-4 lg:grid-cols-2">
+    <form class="sheet" method="post">
+      <div class="sheet-head"><h2 class="text-lg font-bold">New specialization</h2></div>
+      <div class="sheet-body">
+        {% csrf_token %}
+        {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+        <div>
+          <label class="form-label" for="name">Name</label>
+          <input id="name" class="desk-input" name="name" required maxlength="150" placeholder="The area they work in">
+        </div>
+        <div>
+          <label class="form-label" for="description">Description</label>
+          <textarea id="description" class="desk-input" name="description" rows="3" placeholder="Optional"></textarea>
+        </div>
+        <button class="btn btn-garmp" type="submit">Save specialization</button>
+      </div>
+    </form>
+    <section class="sheet">
+      <div class="sheet-head"><h2 class="text-lg font-bold">Saved areas</h2></div>
+      <div class="sheet-body">
+        {% if areas %}
+          <ul class="grid gap-2">
+            {% for area in areas %}
+              <li class="rounded-2xl border border-clay px-4 py-3">
+                <div class="font-bold">{{ area.name }}</div>
+                {% if area.description %}<div class="hint">{{ area.description }}</div>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-ink/70">No specializations yet.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GARMP{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1c2b24;
+      --green: #1f6b45;
+      --green-dark: #143d28;
+      --cream: #f7f3e8;
+      --line: #e4dcc8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Source Sans 3", sans-serif;
+      color: var(--ink);
+    }
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: #143d28;
+    }
+    .scene svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .auth-wrap {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      width: 100%;
+      gap: 2rem;
+      align-items: center;
+      padding: 3rem 6vw;
+    }
+    .story { color: #f7f3e8; max-width: 520px; min-width: 0; text-shadow: 0 2px 16px rgba(12, 32, 22, 0.35); }
+    .brand-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(247, 243, 232, 0.16);
+      border: 1px solid rgba(247, 243, 232, 0.28);
+      font-size: 1.35rem;
+    }
+    .brand-name {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 1.7rem;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .brand-kicker { opacity: 0.85; font-size: 0.92rem; }
+    .story h1 {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 560;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 0.8rem;
+      overflow-wrap: break-word;
+    }
+    .story .lede { font-size: 1.12rem; max-width: 38ch; margin-bottom: 1.4rem; }
+    .story-points { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+    .story-points li {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      background: rgba(20, 61, 40, 0.28);
+      border: 1px solid rgba(247, 243, 232, 0.18);
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem 0.45rem 0.5rem;
+      width: fit-content;
+      backdrop-filter: blur(6px);
+    }
+    .story-points i {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(247, 243, 232, 0.16);
+    }
+    .auth-card {
+      width: min(460px, 100%);
+      min-width: 0;
+      margin-left: auto;
+      background: rgba(247, 243, 232, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(16, 36, 24, 0.28);
+      padding: 2rem 1.8rem 1.6rem;
+      backdrop-filter: blur(10px);
+    }
+    .auth-card h2 {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 1.85rem;
+      margin: 0.15rem 0 0.35rem;
+      letter-spacing: -0.03em;
+    }
+    .card-kicker {
+      color: var(--green);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+    .card-lead { color: #5c675f; margin-bottom: 1.25rem; }
+    .field-label { font-weight: 600; margin-bottom: 0.35rem; }
+    .input-shell {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0 0.9rem;
+      margin-bottom: 0.95rem;
+    }
+    .input-shell:focus-within {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(31, 107, 69, 0.14);
+    }
+    .input-shell > i { color: var(--green); font-size: 1.1rem; }
+    .input-shell input,
+    .input-shell .form-control {
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      padding: 0.82rem 0;
+      width: 100%;
+      min-width: 0;
+      flex: 1;
+    }
+    .input-shell input:focus,
+    .input-shell .form-control:focus { box-shadow: none; background: transparent; }
+    .btn-field {
+      background: var(--green);
+      border: 0;
+      color: #fff;
+      border-radius: 14px;
+      font-weight: 700;
+      padding: 0.8rem 1rem;
+      width: 100%;
+    }
+    .btn-field:hover { background: var(--green-dark); color: #fff; }
+    .auth-link { color: var(--green-dark); font-weight: 600; text-decoration: none; }
+    .auth-link:hover { text-decoration: underline; }
+    .alert { border-radius: 12px; }
+    @media (max-width: 900px) {
+      .auth-wrap {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        padding: 1.5rem 1rem 2.5rem;
+      }
+      .story,
+      .auth-card,
+      .input-shell,
+      .card-lead { max-width: 100%; }
+      .story h1 { font-size: 1.65rem; max-width: 17ch; }
+      .card-lead { overflow-wrap: anywhere; }
+      .story-points { display: none; }
+      .auth-card { margin: 0; width: 100%; overflow: hidden; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#163a63"/>
+          <stop offset="38%" stop-color="#6eafd4"/>
+          <stop offset="68%" stop-color="#f6d48a"/>
+          <stop offset="100%" stop-color="#d7e7b0"/>
+        </linearGradient>
+        <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff6d2"/>
+          <stop offset="35%" stop-color="#f2b84b"/>
+          <stop offset="100%" stop-color="#f2b84b" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1440" height="900" fill="url(#sky)"/>
+      <circle cx="1110" cy="230" r="210" fill="url(#sun)"/>
+      <circle cx="1110" cy="230" r="58" fill="#ffe7a3"/>
+      <g fill="#8fb56a" opacity="0.9">
+        <ellipse cx="180" cy="150" rx="70" ry="22"/>
+        <ellipse cx="250" cy="168" rx="90" ry="24"/>
+        <ellipse cx="430" cy="140" rx="80" ry="20"/>
+      </g>
+      <path d="M0 500 C240 410 390 560 640 470 C900 376 1040 530 1440 410 L1440 900 L0 900 Z" fill="#7eae62"/>
+      <path d="M0 600 C260 520 470 680 760 590 C1040 505 1200 660 1440 560 L1440 900 L0 900 Z" fill="#3f7d46"/>
+      <path d="M0 730 C280 670 540 800 860 720 C1120 655 1260 780 1440 710 L1440 900 L0 900 Z" fill="#1e5532"/>
+      <g stroke="#d7e7a4" stroke-width="3" fill="none" opacity="0.55">
+        <path d="M40 760 C220 735 360 785 560 752"/>
+        <path d="M80 800 C280 770 460 830 700 792"/>
+        <path d="M620 780 C820 748 980 820 1220 770"/>
+        <path d="M700 830 C920 800 1100 860 1380 812"/>
+      </g>
+      <g fill="#245c34">
+        <rect x="70" y="790" width="110" height="48" rx="3"/>
+        <path d="M62 790 L125 752 L188 790 Z" fill="#dfeee4" opacity="0.9"/>
+        <path d="M86 790 L125 764 L164 790" fill="none" stroke="#8fb8c9" stroke-width="5"/>
+        <rect x="84" y="802" width="20" height="24" fill="#c5dde4" opacity="0.85"/>
+        <rect x="112" y="802" width="20" height="24" fill="#c5dde4" opacity="0.85"/>
+        <rect x="140" y="802" width="20" height="24" fill="#c5dde4" opacity="0.85"/>
+      </g>
+      <g>
+        <path d="M430 820 C430 786 452 764 452 764 C452 764 474 786 474 820 Z" fill="#2f6b3a"/>
+        <rect x="448" y="820" width="8" height="22" fill="#6b4a2b"/>
+        <path d="M560 830 C560 790 588 762 588 762 C588 762 616 790 616 830 Z" fill="#245c34"/>
+        <rect x="582" y="830" width="10" height="26" fill="#5c3d22"/>
+      </g>
+    </svg>
+  </div>
+  <main class="auth-wrap">
+    <section class="story">
+      <div class="brand-row">
+        <div class="brand-mark"><i class="bi bi-flower1"></i></div>
+        <div>
+          <div class="brand-name">GARMP</div>
+          <div class="brand-kicker">Agricultural research</div>
+        </div>
+      </div>
+      <h1>Field trials, lab notes, and the harvest in one desk.</h1>
+      <p class="lede">Sign in to follow projects from the plot to the published result.</p>
+      <ul class="story-points">
+        <li><i class="bi bi-moisture"></i> Trials, plots, and seasons</li>
+        <li><i class="bi bi-journal-richtext"></i> Experiments and field notes</li>
+        <li><i class="bi bi-shield-check"></i> Reviews, ethics, and reports</li>
+      </ul>
+    </section>
+    <section class="auth-card">
+      <div class="card-kicker">{% block kicker %}Research desk{% endblock %}</div>
+      <h2>{% block heading %}{% endblock %}</h2>
+      <p class="card-lead">{% block lead %}{% endblock %}</p>
+      {% block auth_body %}{% endblock %}
+    </section>
+  </main>
+</body>
+</html>

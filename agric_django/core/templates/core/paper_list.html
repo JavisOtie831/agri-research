@@ -1,0 +1,130 @@
+{% extends "core/base.html" %}
+{% block title %}Papers · ARPMS{% endblock %}
+{% block heading %}Papers{% endblock %}
+{% block content %}
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold tracking-tight">Research papers</h1>
+    <p class="mt-1 max-w-3xl text-ink/70">Upload a paper in a format the reviewer allows. A supervisor or reviewer then approves or rejects it, and the feedback is emailed to the person who submitted it.</p>
+  </div>
+
+  {% if can_submit and policy %}
+    <section class="panel mb-4 p-5" id="upload-paper">
+      <h2 class="text-lg font-bold">Upload a paper</h2>
+      <form class="mt-4 grid gap-4" method="post" enctype="multipart/form-data" x-data="{ sending: false }" @submit="if (sending) { $event.preventDefault() } else { sending = true }">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="upload">
+        <input type="hidden" name="client_token" value="{{ client_token }}">
+        {% if upload_error %}<div class="alert alert-danger" role="alert">{{ upload_error }}</div>{% endif %}
+        <div>
+          <label class="form-label" for="paper-title">Title</label>
+          <input id="paper-title" class="desk-input" name="title" required maxlength="300" value="{{ draft_title }}">
+        </div>
+        <div>
+          <label class="form-label" for="paper-summary">Summary</label>
+          <textarea id="paper-summary" class="desk-input" name="summary" rows="3">{{ draft_summary }}</textarea>
+        </div>
+        <div>
+          <label class="form-label" for="paper-file">File</label>
+          <input id="paper-file" class="desk-input" type="file" name="paper" required accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.ppt,.pptx,.zip">
+          <p class="form-text mt-1">PDF, Word form (.doc, .docx), Excel, or CSV. Up to {{ policy.max_size_mb }} MB.</p>
+        </div>
+        <div>
+          <button class="btn btn-garmp" type="submit" :disabled="sending">Upload paper</button>
+        </div>
+      </form>
+    </section>
+  {% elif account %}
+    <section class="panel mb-4 p-5">
+      <h2 class="text-lg font-bold">Uploading is closed for this role</h2>
+      <p class="mt-1 text-ink/70">Finance officers and external collaborators cannot upload a paper.</p>
+    </section>
+  {% else %}
+    <section class="panel mb-4 p-5">
+      <p>This sign-in is not linked to a research account, so it cannot upload or review papers.</p>
+    </section>
+  {% endif %}
+
+  {% if policy %}
+    <section class="panel mb-4 p-5">
+      <h2 class="text-lg font-bold">Upload rule</h2>
+      <p class="mt-1 text-sm text-ink/70">Accepted now: {{ policy.allowed_extensions|join:", " }}. Maximum size: {{ policy.max_size_mb }} MB.</p>
+      {% if can_set_policy %}
+        <form class="mt-4 grid gap-3" method="post" x-data="{ sending: false }" @submit="if (sending) { $event.preventDefault() } else { sending = true }">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="policy">
+          {% if policy_error %}<div class="alert alert-danger" role="alert">{{ policy_error }}</div>{% endif %}
+          <fieldset>
+            <legend class="form-label">Formats</legend>
+            <div class="flex flex-wrap gap-3">
+              {% for ext in standard_extensions %}
+                <label class="flex items-center gap-2 rounded-xl border border-clay bg-sand/50 px-3 py-2">
+                  <input type="checkbox" name="extensions" value="{{ ext }}" {% if ext in policy.allowed_extensions %}checked{% endif %}>
+                  .{{ ext }}
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="form-label" for="extra-formats">Other formats</label>
+              <input id="extra-formats" class="desk-input" name="extra" placeholder="txt, png, pptx" value="{% for ext in policy.allowed_extensions %}{% if ext not in standard_extensions %}{{ ext }} {% endif %}{% endfor %}">
+              <p class="form-text mt-1">A reviewer can add {{ extra_extensions|join:", " }}.</p>
+            </div>
+            <div>
+              <label class="form-label" for="max-size">Maximum size (MB)</label>
+              <input id="max-size" class="desk-input" type="number" name="max_size_mb" min="1" max="100" required value="{{ policy.max_size_mb }}">
+            </div>
+          </div>
+          <div>
+            <button class="btn btn-garmp" type="submit" :disabled="sending">Save upload rule</button>
+          </div>
+        </form>
+      {% endif %}
+    </section>
+  {% else %}
+    <div class="alert alert-danger" role="alert">The upload rule is not available yet.</div>
+  {% endif %}
+
+  <section class="panel p-5">
+    <h2 class="text-lg font-bold">Submissions</h2>
+    {% if submissions %}
+      <div class="mt-3 overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Submitted by</th>
+              <th>Status</th>
+              <th>Size</th>
+              <th>When</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for paper in submissions %}
+              <tr>
+                <td><a class="font-semibold text-leaf" href="{% url 'paper_detail' paper.submission_id %}">{{ paper.title }}</a></td>
+                <td>{{ paper.submitted_by.username }}</td>
+                <td>
+                  {% if paper.status == 'approved' %}
+                    <span class="badge text-bg-success">Accepted</span>
+                  {% elif paper.status == 'rejected' %}
+                    <span class="badge text-bg-danger">Rejected</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">Submitted</span>
+                  {% endif %}
+                </td>
+                <td>{{ paper.file_size_bytes|filesizeformat }}</td>
+                <td>{{ paper.created_at|date:"N j, Y" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="mt-4 rounded-2xl border border-dashed border-clay bg-sand/60 px-6 py-10 text-center">
+        <h3 class="text-lg font-bold">No papers in your queue</h3>
+        <p class="mt-1 text-ink/70">Uploads you are allowed to see will appear here.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

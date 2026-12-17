@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% block title %}{{ account.username }} · ARPMS{% endblock %}
+{% block heading %}{{ account.username }}{% endblock %}
+{% block content %}
+  <div class="panel max-w-3xl p-6">
+    <dl class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">Email</dt>
+        <dd class="mt-1">{{ account.email }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">Status</dt>
+        <dd class="mt-1">{% if account.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</dd>
+      </div>
+      <div class="sm:col-span-2">
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">Roles</dt>
+        <dd class="mt-1">
+          {% for role in role_labels %}
+            {% if role.role_name in assigned_roles %}<span class="badge text-bg-success">{{ role.label }}</span> {% endif %}
+          {% empty %}
+            No roles assigned.
+          {% endfor %}
+          {% if not assigned_roles %}No roles assigned.{% endif %}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">Failed sign-ins</dt>
+        <dd class="mt-1">{{ account.failed_login_attempts }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">Locked until</dt>
+        <dd class="mt-1">{{ account.locked_until|date:"N j, Y, P"|default:"—" }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">Last login</dt>
+        <dd class="mt-1">{{ account.last_login_at|date:"N j, Y, P"|default:"—" }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">Created</dt>
+        <dd class="mt-1">{{ account.created_at|date:"N j, Y, P" }}</dd>
+      </div>
+    </dl>
+    <div class="mt-6 flex flex-wrap gap-2">
+      <a class="btn btn-garmp" href="{% url 'user_update' account.user_id %}">Edit</a>
+      <a class="btn btn-outline-danger" href="{% url 'user_delete' account.user_id %}">Delete</a>
+      <a class="btn btn-outline-secondary" href="{% url 'user_list' %}">Back</a>
+    </div>
+  </div>
+{% endblock %}

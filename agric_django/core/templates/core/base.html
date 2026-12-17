@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ARPMS{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            ink: "#17211c",
+            leaf: "#1a6842",
+            pine: "#0e2419",
+            sand: "#f3eee4",
+            clay: "#e4d9c6",
+            gold: "#a68456"
+          },
+          fontFamily: {
+            sans: ["Source Sans 3", "ui-sans-serif", "system-ui", "sans-serif"],
+            display: ["Fraunces", "Georgia", "serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    h1, .display { font-family: Fraunces, Georgia, serif; font-weight: 560; letter-spacing: -0.03em; }
+    .panel { background: #fffdf9; border: 1px solid #e4d9c6; border-radius: 20px; box-shadow: 0 16px 40px rgba(14, 36, 25, 0.06); }
+    .dark .panel, .dark .sheet { background: #17211c; color: #f3eee4; border-color: rgba(255,255,255,.08); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border-radius: 999px; padding: 0.65rem 1.05rem; font-weight: 700; text-decoration: none; border: 1px solid transparent; line-height: 1.2; }
+    .btn-garmp, .btn-primary { background: #0e2419; color: #f3eee4; }
+    .btn-garmp:hover { background: #1a6842; color: #fff; }
+    .btn-outline-secondary { background: #fffdf9; border-color: #d9ccb4; color: #17211c; }
+    .btn-outline-secondary:hover { background: #f3eee4; border-color: #a68456; }
+    .btn-outline-danger, .btn-danger { background: #9f2d2d; color: #fff; border-color: #9f2d2d; }
+    .btn-outline-success { background: #fff; border-color: #1f6b45; color: #1f6b45; }
+    .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+    .form-label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+    .form-control, .desk-input, select.desk-input, textarea.desk-input {
+      width: 100%;
+      min-height: 2.85rem;
+      border: 1px solid #e4d9c6;
+      background: #fffdf9;
+      border-radius: 14px;
+      padding: 0.7rem 0.9rem;
+      color: #17211c;
+      font: inherit;
+    }
+    .form-control:focus, .desk-input:focus, textarea.desk-input:focus {
+      outline: none;
+      border-color: #a68456;
+      box-shadow: 0 0 0 4px rgba(166, 132, 86, 0.18);
+    }
+    .dark .desk-input, .dark .form-control, .dark textarea.desk-input { background: #101814; color: #f3eee4; border-color: rgba(255,255,255,.14); }
+    .input-shell { display: flex; align-items: center; gap: 0.7rem; background: #fffdf9; border: 1px solid #e4d9c6; border-radius: 14px; padding: 0 0.9rem; }
+    .input-shell > i { color: #a68456; }
+    .input-shell .form-control { border: 0; background: transparent; box-shadow: none; padding: 0.8rem 0; min-height: 2.85rem; }
+    .input-shell:focus-within { border-color: #a68456; box-shadow: 0 0 0 4px rgba(166, 132, 86, 0.16); }
+    .form-text { color: #5c675f; font-size: 0.85rem; }
+    .alert { border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
+    .alert-success { background: #e5f6ec; color: #143d28; }
+    .alert-danger, .alert-error { background: #fde8e8; color: #7f1d1d; }
+    .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.15rem 0.6rem; font-size: 0.75rem; font-weight: 700; }
+    .text-bg-success { background: #d8f3e3; color: #143d28; }
+    .text-bg-secondary { background: #ece7dc; color: #5c675f; }
+    .text-bg-danger { background: #fde8e8; color: #7f1d1d; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { text-align: left; padding: 0.8rem 0.65rem; border-bottom: 1px solid #e7e1d4; vertical-align: middle; }
+    .table th { font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: #5c675f; }
+    .text-danger { color: #9f2d2d; }
+    .text-secondary { color: #5c675f; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 1rem; }
+    .mb-4 { margin-bottom: 1.5rem; }
+    .mt-3 { margin-top: 1rem; }
+    .d-flex { display: flex; }
+    .gap-2 { gap: 0.5rem; }
+    .form-check { display: flex; align-items: center; gap: 0.55rem; }
+    .small { font-size: 0.85rem; }
+    .nav-link { display: flex; align-items: center; gap: 0.65rem; border-radius: 12px; padding: 0.55rem 0.75rem; color: rgba(244, 241, 232, 0.88); text-decoration: none; }
+    .nav-link:hover, .nav-link.is-active { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .nav-link:focus-visible { outline: 2px solid #ffe7a3; outline-offset: 2px; }
+    .sheet { background: #fffdf9; border: 1px solid #e4d9c6; border-radius: 24px; box-shadow: 0 18px 40px rgba(14, 36, 25, 0.06); }
+    .sheet-head { padding: 1.35rem 1.4rem 0; }
+    .sheet-body { display: grid; gap: 1rem; padding: 1.15rem 1.4rem 1.4rem; }
+    .kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #a68456; }
+    .hint { margin-top: 0.3rem; color: #5c675f; font-size: 0.85rem; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.35rem; color: #1f6b45; font-weight: 700; font-size: 0.9rem; }
+    .dropzone { display: grid; justify-items: center; gap: 0.35rem; border: 1.5px dashed #cfc4ad; border-radius: 18px; background: #fffdf8; padding: 1.4rem; text-align: center; cursor: pointer; }
+    .dropzone:hover { border-color: #1f6b45; background: #f3faf6; }
+    .choice-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .choice { display: flex; align-items: center; gap: 0.45rem; border: 1px solid #e4dcc8; border-radius: 999px; background: #fffdf8; padding: 0.4rem 0.75rem; }
+    select.desk-input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #a68456 50%), linear-gradient(135deg, #a68456 50%, transparent 50%); background-position: calc(100% - 18px) 1.15rem, calc(100% - 12px) 1.15rem; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 2.2rem; }
+    .id-card { background: radial-gradient(120% 80% at 100% 0%, #1a6842 0%, #0e2419 55%); color: #f3eee4; border-radius: 22px; padding: 1.4rem 1.4rem 1.2rem; min-height: 210px; box-shadow: 0 20px 40px rgba(14, 36, 25, 0.18); }
+    .id-card .staff-no { font-family: Fraunces, Georgia, serif; font-size: 1.65rem; letter-spacing: 0.04em; }
+    @media (max-width: 640px) {
+      .sheet-head, .sheet-body { padding-left: 1rem; padding-right: 1rem; }
+      main.mx-auto { padding: 0.85rem; }
+    }
+  </style>
+</head>
+<body class="min-h-full bg-sand text-ink font-sans" x-data="{ nav: window.matchMedia('(min-width: 1024px)').matches, dark: localStorage.getItem('arpms-theme') === 'dark' }" x-init="document.documentElement.classList.toggle('dark', dark); $watch('dark', value => { localStorage.setItem('arpms-theme', value ? 'dark' : 'light'); document.documentElement.classList.toggle('dark', value) })">
+  <div class="fixed inset-0 z-30 bg-ink/40 lg:hidden" x-show="nav" x-cloak @click="nav = false"></div>
+  <div class="min-h-screen" :class="nav ? 'lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]' : ''">
+    <aside class="w-64 overflow-y-auto bg-pine text-sand max-lg:fixed max-lg:inset-y-0 max-lg:z-40 lg:min-h-screen" :class="nav ? 'block' : 'hidden'" aria-label="Research modules">
+      <div class="flex items-center gap-3 px-4 py-5">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-sand font-bold text-pine">A</div>
+        <div>
+          <div class="font-bold leading-none">ARPMS</div>
+          <div class="mt-1 text-sm text-sand/75">Agricultural research</div>
+        </div>
+      </div>
+      <nav class="grid gap-4 px-3 pb-8">
+        <div>
+          <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}" href="{% url 'dashboard' %}">
+            <i class="bi bi-grid-1x2"></i> Dashboard
+          </a>
+        </div>
+        {% for group in desk_nav %}
+          <div>
+            <div class="px-3 pb-1 text-xs font-bold uppercase tracking-wide text-sand/50">{{ group.name }}</div>
+            <div class="grid gap-0.5">
+              {% for item in group.items %}
+                <a class="nav-link {% if request.resolver_match.url_name == item.slug or item.slug == 'papers' and 'paper' in request.resolver_match.url_name or item.slug == 'data' and 'data' in request.resolver_match.url_name or item.slug == 'researchers' and 'researcher' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url item.slug %}">
+                  <i class="bi {{ item.icon }}"></i> {{ item.title }}
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+        {% if request.user.is_staff %}
+          <div>
+            <div class="px-3 pb-1 text-xs font-bold uppercase tracking-wide text-sand/50">Administration</div>
+            <a class="nav-link {% if request.resolver_match.url_name == 'access' %}is-active{% endif %}" href="{% url 'access' %}">
+              <i class="bi bi-shield-lock"></i> Access
+            </a>
+            <a class="nav-link {% if 'user' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'user_list' %}">
+              <i class="bi bi-people"></i> Users
+            </a>
+          </div>
+        {% endif %}
+      </nav>
+    </aside>
+    <div class="min-w-0">
+      <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-clay bg-white/95 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-ink/95">
+        <div class="flex min-w-0 items-center gap-3">
+          <button class="rounded-xl border border-clay px-2.5 py-1.5" type="button" @click="nav = !nav" aria-label="Toggle navigation">
+            <i class="bi bi-list"></i>
+          </button>
+          <div class="truncate text-lg font-semibold">{% block heading %}Dashboard{% endblock %}</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="rounded-xl border border-clay px-2.5 py-1.5" type="button" @click="dark = !dark" :aria-pressed="dark" aria-label="Toggle dark mode">
+            <i class="bi" :class="dark ? 'bi-sun' : 'bi-moon-stars'"></i>
+          </button>
+          <a class="relative rounded-xl border border-clay px-2.5 py-1.5" href="{% url 'notifications' %}" aria-label="Notifications{% if unread_notifications %} , {{ unread_notifications }} unread{% endif %}">
+            <i class="bi bi-bell"></i>
+            {% if unread_notifications %}
+              <span class="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-leaf px-1 text-[10px] font-bold text-white">{{ unread_notifications }}</span>
+            {% endif %}
+          </a>
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'my_profile' %}"><i class="bi bi-person-vcard"></i><span class="hidden sm:inline">My profile</span></a>
+          <span class="hidden text-sm text-ink/70 md:inline dark:text-sand/70">{{ request.user.get_username }}</span>
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'password_change' %}"><span class="hidden sm:inline">Change password</span><i class="bi bi-key sm:hidden"></i></a>
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Sign out</button>
+          </form>
+        </div>
+      </header>
+      <main class="mx-auto w-full max-w-6xl p-4 md:p-6">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

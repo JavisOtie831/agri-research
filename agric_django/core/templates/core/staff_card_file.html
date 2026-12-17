@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff ID {{ person.staff_number }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3eee4; font-family: "Source Sans 3", sans-serif; color: #17211c; padding: 1.5rem; }
+    .id-card { width: min(100%, 26rem); background: radial-gradient(120% 80% at 100% 0%, #1a6842 0%, #0e2419 55%); color: #f3eee4; border-radius: 22px; padding: 1.5rem; box-shadow: 0 24px 50px rgba(14, 36, 25, 0.2); }
+    .row { display: flex; justify-content: space-between; gap: 1rem; }
+    .mark { width: 3rem; height: 3rem; display: grid; place-items: center; border: 1px solid rgba(231, 211, 174, 0.45); border-radius: 16px; font-weight: 700; }
+    .kicker { letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.72rem; font-weight: 700; color: #e7d3ae; }
+    .name { font-family: Fraunces, Georgia, serif; font-size: 2rem; letter-spacing: -0.03em; margin: 0.2rem 0 0; }
+    .staff-no { font-family: Fraunces, Georgia, serif; color: #e7d3ae; font-size: 1.7rem; margin-top: 0.4rem; }
+    .foot { margin-top: 1.4rem; border-top: 1px solid rgba(231, 211, 174, 0.3); padding-top: 0.8rem; }
+    .muted { color: rgba(243, 238, 228, 0.75); }
+  </style>
+</head>
+<body>
+  <article class="id-card">
+    <div class="row">
+      <div>
+        <div class="kicker">ARPMS</div>
+        <div class="muted">Agricultural research</div>
+      </div>
+      <div class="mark">{{ person.first_name|slice:":1" }}{{ person.last_name|slice:":1" }}</div>
+    </div>
+    <div style="margin-top: 1.6rem;">
+      <div class="muted">{{ person.title }} {{ person.position }}</div>
+      <h1 class="name">{{ person.first_name }} {{ person.last_name }}</h1>
+      <div class="staff-no">{{ person.staff_number }}</div>
+    </div>
+    <div class="foot">
+      <div>{{ person.department.name }}</div>
+      <div class="muted">{{ person.institution.name }}</div>
+      {% if areas %}<div style="margin-top: 0.45rem;">{% for area in areas %}{{ area.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+    </div>
+  </article>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% block title %}Researchers · ARPMS{% endblock %}
+{% block heading %}Researchers{% endblock %}
+{% block content %}
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="kicker">People</p>
+      <h1 class="mt-1 text-3xl">Researcher profiles</h1>
+      <p class="mt-2 max-w-2xl text-ink/70">Choose an account, issue a staff ID, and set the department and specializations. The person sees the same profile after they sign in.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-garmp" href="{% url 'researcher_new' %}"><i class="bi bi-person-plus"></i> New profile</a>
+      <a class="btn btn-outline-secondary" href="{% url 'researcher_departments' %}">Departments</a>
+      <a class="btn btn-outline-secondary" href="{% url 'researcher_areas' %}">Specializations</a>
+    </div>
+  </div>
+  {% if people %}
+    <div class="grid gap-3 sm:grid-cols-2">
+      {% for person in people %}
+        <a class="panel block p-5 hover:border-gold" href="{% url 'researcher_profile' person.researcher_id %}">
+          <div class="text-xs font-bold uppercase tracking-[0.14em] text-gold">{{ person.staff_number|default:"No staff ID" }}</div>
+          <div class="display mt-2 text-2xl">{{ person.title }} {{ person.first_name }} {{ person.last_name }}</div>
+          <p class="mt-1 text-ink/70">{{ person.department.name|default:"No department" }}{% if person.position %} · {{ person.position }}{% endif %}</p>
+          <p class="mt-3 text-sm text-ink/60">{{ person.user.username|default:"No login" }} · {{ person.email }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="sheet">
+      <div class="sheet-body text-center">
+        <h2 class="text-xl">No profiles yet</h2>
+        <p class="text-ink/70">Add a department and a specialization, then open a profile for a user who already has an account.</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <a class="btn btn-outline-secondary" href="{% url 'researcher_departments' %}">Add a department</a>
+          <a class="btn btn-garmp" href="{% url 'researcher_new' %}">New profile</a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

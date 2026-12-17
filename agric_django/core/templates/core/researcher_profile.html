@@ -1,0 +1,64 @@
+{% extends "core/base.html" %}
+{% block title %}{% if person %}{{ person.first_name }} {{ person.last_name }}{% else %}My profile{% endif %} · ARPMS{% endblock %}
+{% block heading %}Profile{% endblock %}
+{% block content %}
+  {% if not own %}
+    <a class="back-link" href="{% url 'researchers' %}"><i class="bi bi-arrow-left"></i> Researchers</a>
+  {% endif %}
+  {% if person %}
+    <div class="mt-4 mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="kicker">{% if own %}Your profile{% else %}Researcher{% endif %}</p>
+        <h1 class="mt-1 text-3xl">{{ person.first_name }} {{ person.last_name }}</h1>
+        <p class="mt-2 text-ink/70">Staff ID, department, and specializations issued for this account.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {% if person.staff_number %}
+          <a class="btn btn-garmp" href="{% if own %}{% url 'my_staff_card' %}{% else %}{% url 'researcher_card' person.researcher_id %}{% endif %}"><i class="bi bi-download"></i> Download staff ID</a>
+        {% endif %}
+        {% if not own %}
+          <a class="btn btn-outline-secondary" href="{% url 'researcher_edit' person.researcher_id %}">Edit</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      {% include "core/staff_card.html" %}
+      <section class="sheet">
+        <div class="sheet-body">
+          <div>
+            <div class="kicker">Account</div>
+            <div class="mt-1 font-semibold">{{ person.user.username|default:"Not linked" }}</div>
+            <div class="text-ink/70">{{ person.email }}</div>
+          </div>
+          <div>
+            <div class="kicker">Department</div>
+            <div class="mt-1 font-semibold">{{ person.department.name|default:"Not set" }}</div>
+            <div class="text-ink/70">{{ person.institution.name }}</div>
+          </div>
+          <div>
+            <div class="kicker">Specializations</div>
+            {% if areas %}
+              <div class="mt-2 flex flex-wrap gap-2">
+                {% for area in areas %}
+                  <span class="badge text-bg-secondary">{{ area.name }}</span>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="hint">None assigned.</p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    </div>
+  {% else %}
+    <div class="mt-4">
+      <p class="kicker">Your profile</p>
+      <h1 class="mt-1 text-3xl">No profile yet</h1>
+    </div>
+    <section class="sheet mt-5 max-w-xl">
+      <div class="sheet-body">
+        <p>An administrator has not issued a staff ID, department, or specialization for this account. When they save your profile, it appears here and the staff ID can be downloaded.</p>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

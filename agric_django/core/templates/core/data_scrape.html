@@ -1,0 +1,96 @@
+{% extends "core/base.html" %}
+{% block title %}Collect a page · ARPMS{% endblock %}
+{% block heading %}Web page{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'data' %}"><i class="bi bi-arrow-left"></i> Field data</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Public pages</p>
+    <h1 class="mt-1 text-3xl font-bold tracking-tight">Collect a web page</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">Paste the address of a public page. Tables, labeled facts, and headed sections are pulled out and saved as they appear. Private networks and pages a site disallows are skipped.</p>
+  </div>
+  <form class="sheet mb-4" method="post">
+    <div class="sheet-body">
+      {% csrf_token %}
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <div>
+        <label class="form-label" for="source-url">Page address</label>
+        <input id="source-url" class="desk-input" type="url" name="source_url" required placeholder="https://" value="{{ source_url }}">
+      </div>
+      <div><button class="btn btn-garmp" type="submit"><i class="bi bi-search"></i> Read this page</button></div>
+    </div>
+  </form>
+  {% if preview %}
+    <section class="sheet mb-4">
+      <div class="sheet-head">
+        <p class="kicker">Organized</p>
+        <h2 class="mt-1 text-2xl font-bold">{{ preview.title|default:"Untitled page" }}</h2>
+        <p class="hint">{{ preview.url }}</p>
+        {% if preview.description %}<p class="mt-2 text-ink/80">{{ preview.description }}</p>{% endif %}
+      </div>
+      <div class="sheet-body">
+        {% if preview.sections %}
+          <div class="grid gap-3">
+            {% for section in preview.sections %}
+              <article class="rounded-2xl border border-clay px-4 py-3">
+                <h3 class="font-bold">{{ section.heading }}</h3>
+                <p class="mt-1 text-ink/80">{{ section.text }}</p>
+              </article>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% if preview.facts %}
+          <div>
+            <h3 class="font-bold">Labeled facts</h3>
+            <dl class="mt-2 grid gap-2 sm:grid-cols-2">
+              {% for fact in preview.facts %}
+                <div class="rounded-2xl bg-sand px-4 py-3">
+                  <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">{{ fact.label }}</dt>
+                  <dd class="mt-1 font-semibold">{{ fact.value }}</dd>
+                </div>
+              {% endfor %}
+            </dl>
+          </div>
+        {% endif %}
+        {% for table in preview.tables %}
+          <div class="overflow-x-auto">
+            {% if table.caption %}<h3 class="mb-2 font-bold">{{ table.caption }}</h3>{% endif %}
+            <table class="table">
+              <thead><tr>{% for cell in table.headers %}<th>{{ cell }}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for row in table.rows %}
+                  <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endfor %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save">
+          <input type="hidden" name="source_url" value="{{ preview.url }}">
+          <input type="hidden" name="organized_json" value="{{ preview_json|escape }}">
+          <button class="btn btn-garmp" type="submit"><i class="bi bi-folder2"></i> Save this collection</button>
+        </form>
+      </div>
+    </section>
+  {% endif %}
+  <section class="sheet">
+    <div class="sheet-head"><h2 class="text-lg font-bold">Saved pages</h2></div>
+    <div class="sheet-body">
+      {% if extracts %}
+        <ul class="grid gap-2">
+          {% for item in extracts %}
+            <li>
+              <a class="block rounded-2xl border border-clay px-4 py-3 hover:border-leaf" href="{% url 'data_extract' item.extract_id %}">
+                <div class="font-bold">{{ item.page_title|default:"Untitled page" }}</div>
+                <p class="hint">{{ item.retrieved_at|date:"N j, Y" }} · {{ item.source_url }}</p>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-ink/70">No pages collected yet.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

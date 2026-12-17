@@ -1,0 +1,85 @@
+{% extends "core/base.html" %}
+{% block title %}Units · ARPMS{% endblock %}
+{% block heading %}Units{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'data' %}"><i class="bi bi-arrow-left"></i> Field data</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Units</p>
+    <h1 class="mt-1 text-3xl font-bold tracking-tight">Units you measure in</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">Add the units your project uses, and a factor when one unit should be shown as another.</p>
+  </div>
+  <div class="grid items-start gap-4 lg:grid-cols-2">
+    <form class="sheet" method="post">
+      <div class="sheet-head"><h2 class="text-lg font-bold">New unit</h2></div>
+      <div class="sheet-body">
+        {% csrf_token %}
+        {% if error and request.POST.action != 'conversion' %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+        <div>
+          <label class="form-label" for="code">Code</label>
+          <input id="code" class="desk-input" name="code" required maxlength="30" placeholder="mm">
+        </div>
+        <div>
+          <label class="form-label" for="name">Name</label>
+          <input id="name" class="desk-input" name="name" required maxlength="80" placeholder="Millimetre">
+        </div>
+        <div>
+          <label class="form-label" for="dimension">Kind of quantity</label>
+          <input id="dimension" class="desk-input" name="dimension" maxlength="40" placeholder="length, mass, money…">
+        </div>
+        <button class="btn btn-garmp" type="submit">Save unit</button>
+      </div>
+    </form>
+    <form class="sheet" method="post">
+      <div class="sheet-head"><h2 class="text-lg font-bold">Conversion</h2></div>
+      <div class="sheet-body">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="conversion">
+        {% if error and request.POST.action == 'conversion' %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+        <div>
+          <label class="form-label" for="from-unit">From</label>
+          <select id="from-unit" class="desk-input" name="from_unit">
+            {% for unit in units %}<option value="{{ unit.code }}">{{ unit.code }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="to-unit">To</label>
+          <select id="to-unit" class="desk-input" name="to_unit">
+            {% for unit in units %}<option value="{{ unit.code }}">{{ unit.code }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="factor">Multiply by</label>
+          <input id="factor" class="desk-input" name="factor" inputmode="decimal" placeholder="0.001" required>
+          <p class="hint">Summaries can show the converted mean beside the original unit.</p>
+        </div>
+        <button class="btn btn-garmp" type="submit" {% if units|length < 2 %}disabled{% endif %}>Save conversion</button>
+      </div>
+    </form>
+  </div>
+  <section class="sheet mt-4">
+    <div class="sheet-head"><h2 class="text-lg font-bold">Saved units</h2></div>
+    <div class="sheet-body">
+      {% if units %}
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead><tr><th>Code</th><th>Name</th><th>Quantity</th></tr></thead>
+            <tbody>
+              {% for unit in units %}
+                <tr><td>{{ unit.code }}</td><td>{{ unit.name }}</td><td>{{ unit.dimension }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-ink/70">No units yet. Add the ones your measurements use.</p>
+      {% endif %}
+      {% if conversions %}
+        <ul class="grid gap-2">
+          {% for item in conversions %}
+            <li class="rounded-2xl border border-clay px-4 py-2 text-sm">1 {{ item.from_unit.code }} = {{ item.factor|floatformat:"-6" }} {{ item.to_unit.code }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

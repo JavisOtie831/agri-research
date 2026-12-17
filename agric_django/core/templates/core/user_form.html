@@ -1,0 +1,74 @@
+{% extends "core/base.html" %}
+{% block title %}{{ heading }} · ARPMS{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+{% block content %}
+  <form class="sheet mx-auto max-w-xl" method="post" novalidate>
+    <div class="sheet-head">
+      <p class="kicker">Account</p>
+      <h1 class="mt-1 text-3xl">{{ heading }}</h1>
+    </div>
+    <div class="sheet-body">
+      {% if invite %}
+        <p class="mb-4 rounded-2xl border border-[#d5e4cf] bg-[#f3f7ef] px-4 py-3 text-sm">
+          <i class="bi bi-envelope-paper text-leaf"></i>
+          Saving this account emails the username and a temporary password.
+          The new person signs in with those details, then must choose their own password before the rest of the desk opens.
+        </p>
+      {% endif %}
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div>
+          <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+          <div class="input-shell">
+            <i class="bi bi-person"></i>
+            {{ form.username }}
+          </div>
+          {% if form.username.errors %}<div class="mt-1 text-sm text-danger">{{ form.username.errors }}</div>{% endif %}
+        </div>
+        <div>
+          <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+          <div class="input-shell">
+            <i class="bi bi-envelope"></i>
+            {{ form.email }}
+          </div>
+          {% if form.email.errors %}<div class="mt-1 text-sm text-danger">{{ form.email.errors }}</div>{% endif %}
+        </div>
+        {% if form.password %}
+          <div>
+            <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+            <div class="input-shell">
+              <i class="bi bi-key"></i>
+              {{ form.password }}
+            </div>
+            <div class="form-text mt-1">{{ form.password.help_text }}</div>
+            {% if form.password.errors %}<div class="mt-1 text-sm text-danger">{{ form.password.errors }}</div>{% endif %}
+          </div>
+        {% endif %}
+        <label class="flex items-center gap-2 font-semibold" for="{{ form.is_active.id_for_label }}">
+          {{ form.is_active }}
+          Active
+        </label>
+        <fieldset>
+          <legend class="form-label">Roles</legend>
+          <p class="form-text mb-2">These roles decide who can upload a paper and who can approve or reject it.</p>
+          <div class="grid gap-2 sm:grid-cols-2">
+            {% for role in role_choices %}
+              <label class="flex items-center gap-2 rounded-xl border border-clay px-3 py-2">
+                <input type="checkbox" name="roles" value="{{ role.role_name }}" {% if role.role_name in assigned_roles %}checked{% endif %}>
+                {{ role.label }}
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn btn-garmp" type="submit">
+            {% if invite %}<i class="bi bi-send"></i>{% else %}<i class="bi bi-check2"></i>{% endif %}
+            {{ submit_label }}
+          </button>
+          <a class="btn btn-outline-secondary" href="{% url 'user_list' %}">Cancel</a>
+        </div>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "core/base.html" %}
+{% block title %}Add parameter · ARPMS{% endblock %}
+{% block heading %}Parameter{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'data' %}"><i class="bi bi-arrow-left"></i> Field data</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Dictionary</p>
+    <h1 class="mt-1 text-3xl font-bold tracking-tight">Add a measure</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">Name a value you actually collect. Later readings, imports, and web tables use this list. Nothing is filled in for you.</p>
+  </div>
+  <form class="sheet max-w-2xl" method="post">
+    <div class="sheet-body">
+      {% csrf_token %}
+      {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="code">Code</label>
+          <input id="code" class="desk-input" name="code" required maxlength="40" placeholder="rainfall_mm" autocapitalize="off">
+          <p class="hint">Short, stable, and lowercase. Used in import files.</p>
+        </div>
+        <div>
+          <label class="form-label" for="name">Name</label>
+          <input id="name" class="desk-input" name="name" required maxlength="120" placeholder="What researchers call it">
+        </div>
+        <div>
+          <label class="form-label" for="category">Category</label>
+          <input id="category" class="desk-input" name="category" maxlength="40" placeholder="soil, crop, market…">
+        </div>
+        <div>
+          <label class="form-label" for="data-type">Data type</label>
+          <select id="data-type" class="desk-input" name="data_type">
+            <option value="numeric">Numeric</option>
+            <option value="text">Text</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="unit">Unit</label>
+          <select id="unit" class="desk-input" name="unit">
+            <option value="">None</option>
+            {% for unit in units %}<option value="{{ unit.code }}">{{ unit.name }} ({{ unit.code }})</option>{% endfor %}
+          </select>
+          <p class="hint"><a class="font-semibold text-leaf" href="{% url 'data_unit' %}">Add a unit</a> if the one you need is missing.</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 sm:col-span-2">
+          <div>
+            <label class="form-label" for="min-value">Minimum</label>
+            <input id="min-value" class="desk-input" name="min_value" inputmode="decimal" placeholder="Optional">
+          </div>
+          <div>
+            <label class="form-label" for="max-value">Maximum</label>
+            <input id="max-value" class="desk-input" name="max_value" inputmode="decimal" placeholder="Optional">
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-garmp" type="submit"><i class="bi bi-plus-lg"></i> Save parameter</button>
+        <a class="btn btn-outline-secondary" href="{% url 'data' %}">Cancel</a>
+      </div>
+    </div>
+  </form>
+{% endblock %}

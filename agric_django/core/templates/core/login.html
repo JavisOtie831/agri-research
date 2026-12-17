@@ -1,0 +1,28 @@
+{% extends "core/auth_base.html" %}
+{% block title %}Sign in · GARMP{% endblock %}
+{% block kicker %}Welcome back{% endblock %}
+{% block heading %}Sign in{% endblock %}
+{% block lead %}Use the username and password from the research users list.{% endblock %}
+{% block auth_body %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <label class="field-label" for="id_username">Username</label>
+    <div class="input-shell">
+      <i class="bi bi-person"></i>
+      <input type="text" name="username" id="id_username" autocomplete="username" autofocus required value="{{ form.username.value|default:'' }}">
+    </div>
+    <label class="field-label" for="id_password">Password</label>
+    <div class="input-shell">
+      <i class="bi bi-key"></i>
+      <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    </div>
+    {% if form.password.errors %}<div class="text-danger small mb-3">{{ form.password.errors }}</div>{% endif %}
+    <button class="btn-field" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i> Sign in</button>
+  </form>
+  <div class="mt-3 text-center">
+    <a class="auth-link" href="{% url 'password_forgot' %}"><i class="bi bi-envelope"></i> Forgot password?</a>
+  </div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard · ARPMS{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold tracking-tight">Research desk</h1>
+    <p class="mt-1 max-w-2xl text-ink/70">Projects, people, experiments, and spending for the agricultural research office.</p>
+  </div>
+
+  <section class="panel mb-6 p-5">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold">Progress and changes</h2>
+        <p class="text-sm text-ink/70">
+          {% if sees_all %}
+            New uploads, reviews, and rights show up here.
+          {% else %}
+            You see your own changes. Grant supervisor or reviewer rights to see the whole desk.
+          {% endif %}
+        </p>
+      </div>
+      <div class="flex gap-2">
+        {% if not can_review %}
+          <a class="btn btn-garmp btn-sm" href="{% url 'access' %}">Grant rights</a>
+        {% endif %}
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'progress' %}">Open progress</a>
+      </div>
+    </div>
+    <div id="progress-feed" hx-get="{% url 'progress_feed' %}" hx-trigger="every 15s" hx-swap="innerHTML">
+      {% include "core/progress_feed.html" %}
+    </div>
+  </section>
+
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <a class="panel block p-5 hover:border-leaf" href="{% url 'user_list' %}">
+      <div class="text-sm font-semibold text-ink/60">Users</div>
+      <div class="mt-2 text-3xl font-bold">{{ user_count }}</div>
+      <div class="mt-1 text-sm text-ink/60">{{ active_user_count }} active</div>
+    </a>
+    <a class="panel block p-5 hover:border-leaf" href="{% url 'researchers' %}">
+      <div class="text-sm font-semibold text-ink/60">Researchers</div>
+      <div class="mt-2 text-3xl font-bold">{{ researcher_count }}</div>
+      <div class="mt-1 text-sm text-ink/60">Registered profiles</div>
+    </a>
+    <a class="panel block p-5 hover:border-leaf" href="{% url 'projects' %}">
+      <div class="text-sm font-semibold text-ink/60">Projects</div>
+      <div class="mt-2 text-3xl font-bold">{{ project_count }}</div>
+      <div class="mt-1 text-sm text-ink/60">{{ task_count }} tasks</div>
+    </a>
+    <a class="panel block p-5 hover:border-leaf" href="{% url 'experiments' %}">
+      <div class="text-sm font-semibold text-ink/60">Experiments</div>
+      <div class="mt-2 text-3xl font-bold">{{ experiment_count }}</div>
+      <div class="mt-1 text-sm text-ink/60">{{ publication_count }} publications</div>
+    </a>
+  </div>
+
+  <div class="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
+    <section class="panel p-5">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h2 class="text-lg font-bold">Recent users</h2>
+        <a class="btn btn-garmp btn-sm" href="{% url 'user_create' %}">Add user</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for account in recent_users %}
+              <tr>
+                <td><a class="font-semibold text-leaf" href="{% url 'user_detail' account.user_id %}">{{ account.username }}</a></td>
+                <td>{{ account.email }}</td>
+                <td>
+                  {% if account.is_active %}
+                    <span class="badge text-bg-success">Active</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">Inactive</span>
+                  {% endif %}
+                </td>
+                <td>{{ account.created_at|date:"N j, Y" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-secondary">No users yet. Add the first account.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel p-5">
+      <h2 class="text-lg font-bold">Open a register</h2>
+      <ul class="mt-3 grid gap-2">
+        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'proposals' %}"><span>Proposals</span><i class="bi bi-chevron-right text-ink/40"></i></a></li>
+        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'tasks' %}"><span>Tasks</span><span class="text-sm text-ink/60">{{ task_count }}</span></a></li>
+        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'budgets' %}"><span>Budgets</span><span class="text-sm text-ink/60">{{ budget_count }}</span></a></li>
+        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'reports' %}"><span>Reports</span><span class="text-sm text-ink/60">{{ report_count }}</span></a></li>
+        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'publications' %}"><span>Publications</span><span class="text-sm text-ink/60">{{ publication_count }}</span></a></li>
+        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'notifications' %}"><span>Notifications</span><i class="bi bi-chevron-right text-ink/40"></i></a></li>
+      </ul>
+    </section>
+  </div>
+{% endblock %}

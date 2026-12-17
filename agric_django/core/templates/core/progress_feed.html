@@ -1,0 +1,26 @@
+{% if changes %}
+  <ol class="grid gap-3">
+    {% for change in changes %}
+      <li class="rounded-2xl border border-clay px-4 py-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <p class="font-semibold">
+            {% if change.href_arg %}
+              <a class="text-leaf" href="{% url change.href_name change.href_arg %}">{{ change.title }}</a>
+            {% else %}
+              <a class="text-leaf" href="{% url change.href_name %}">{{ change.title }}</a>
+            {% endif %}
+          </p>
+          <time class="text-sm text-ink/60" datetime="{{ change.when|date:'c' }}">{{ change.when|date:"N j, Y, P" }}</time>
+        </div>
+        {% if change.detail %}
+          <p class="mt-1 text-sm text-ink/70">{{ change.detail|truncatechars:240 }}</p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <div class="rounded-2xl border border-dashed border-clay bg-sand/60 px-6 py-8 text-center">
+    <h3 class="text-lg font-bold">No changes yet</h3>
+    <p class="mt-1 text-ink/70">Uploads, reviews, project progress, and new rights will appear here.</p>
+  </div>
+{% endif %}

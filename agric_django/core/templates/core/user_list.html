@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+{% block title %}Users · ARPMS{% endblock %}
+{% block heading %}Users{% endblock %}
+{% block content %}
+  <div class="panel p-5">
+    <div class="flex flex-col gap-3 border-b border-clay pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <form class="flex w-full max-w-xl flex-col gap-2 sm:flex-row sm:items-center" method="get" role="search">
+        <label class="sr-only" for="user-search">Search username or email</label>
+        <input id="user-search" class="desk-input min-w-0 flex-1" type="search" name="q" value="{{ query }}" placeholder="Search username or email">
+        <button class="btn btn-outline-secondary shrink-0" type="submit">Search</button>
+      </form>
+      <a class="btn btn-garmp shrink-0" href="{% url 'user_create' %}">Add user</a>
+    </div>
+    <div class="mt-2 overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Last login</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for account in page %}
+            <tr>
+              <td><a class="font-semibold text-leaf" href="{% url 'user_detail' account.user_id %}">{{ account.username }}</a></td>
+              <td>{{ account.email }}</td>
+              <td>
+                {% if account.is_active %}
+                  <span class="badge text-bg-success">Active</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td>{{ account.last_login_at|date:"N j, Y, P"|default:"—" }}</td>
+              <td class="text-right">
+                <div class="flex justify-end gap-2">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'user_update' account.user_id %}">Edit</a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'user_delete' account.user_id %}">Delete</a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="text-secondary">No users match this search.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="mt-4 flex items-center gap-2" aria-label="Pagination">
+        {% if page.has_previous %}
+          <a class="btn btn-outline-secondary btn-sm" href="?q={{ query }}&page={{ page.previous_page_number }}">Previous</a>
+        {% endif %}
+        <span class="text-sm text-ink/70">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}
+          <a class="btn btn-outline-secondary btn-sm" href="?q={{ query }}&page={{ page.next_page_number }}">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </div>
+{% endblock %}

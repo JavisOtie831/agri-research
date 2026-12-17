@@ -1,0 +1,83 @@
+{% extends "core/base.html" %}
+{% load core_extras %}
+{% block title %}Enter readings · ARPMS{% endblock %}
+{% block heading %}Enter readings{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'data' %}"><i class="bi bi-arrow-left"></i> Field data</a>
+  <div class="mt-4 mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="kicker">Data entry</p>
+      <h1 class="mt-1 text-3xl font-bold tracking-tight">{{ template.name|default:"New reading" }}</h1>
+      <p class="mt-2 max-w-2xl text-ink/70">{{ template.summary|default:"Record one place, animal, sample, or household, then fill only the measures you defined." }}</p>
+    </div>
+  </div>
+  {% if templates %}
+    <div class="mb-4 flex flex-wrap gap-2">
+      {% for item in templates %}
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'data_entry' %}?template={{ item.code }}">{{ item.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <form class="sheet max-w-3xl" method="post">
+    {% csrf_token %}
+    <div class="sheet-head">
+      <p class="kicker">Observation</p>
+      <h2 class="mt-1 text-xl font-bold">What was measured, and where</h2>
+    </div>
+    <div class="sheet-body">
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <input type="hidden" name="template" value="{{ template.code|default:'' }}">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="unit-code">Code</label>
+          <input id="unit-code" class="desk-input" name="unit_code" required maxlength="40" placeholder="The code you use in the field">
+          <p class="hint">A plot, animal, sample, household, farm, or pond.</p>
+        </div>
+        <div>
+          <label class="form-label" for="unit-name">Name</label>
+          <input id="unit-name" class="desk-input" name="unit_name" maxlength="160" placeholder="A name people will recognize">
+        </div>
+        <div>
+          <label class="form-label" for="unit-type">Kind</label>
+          <select id="unit-type" class="desk-input" name="unit_type">
+            {% for kind in unit_types %}
+              <option value="{{ kind }}" {% if template and template.definition.unit_type == kind %}selected{% endif %}>{{ kind|labelize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="measured-on">Date</label>
+          <input id="measured-on" class="desk-input" type="date" name="measured_on" required>
+        </div>
+        <div>
+          <label class="form-label" for="latitude">Latitude</label>
+          <input id="latitude" class="desk-input" name="latitude" inputmode="decimal" placeholder="Optional">
+        </div>
+        <div>
+          <label class="form-label" for="longitude">Longitude</label>
+          <input id="longitude" class="desk-input" name="longitude" inputmode="decimal" placeholder="Optional, with latitude">
+        </div>
+      </div>
+      <div class="border-t border-clay pt-4">
+        <p class="kicker">Measures</p>
+        {% if parameters %}
+          <div class="mt-3 grid gap-4">
+            {% for parameter in parameters %}
+              <div>
+                <label class="form-label" for="value-{{ parameter.code }}">{{ parameter.name }}{% if parameter.unit %} · {{ parameter.unit.code }}{% endif %}</label>
+                <input id="value-{{ parameter.code }}" class="desk-input" name="value_{{ parameter.code }}" {% if parameter.data_type == 'numeric' %}inputmode="decimal"{% endif %} placeholder="Leave blank to skip">
+                {% if parameter.min_value is not None %}<p class="hint">Allowed from {{ parameter.min_value|floatformat:"-4" }} to {{ parameter.max_value|floatformat:"-4" }}.</p>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="hint">No measures yet. <a class="font-semibold text-leaf" href="{% url 'data_parameter' %}">Add a parameter</a> before saving a reading.</p>
+        {% endif %}
+      </div>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button class="btn btn-garmp" type="submit" {% if not parameters %}disabled{% endif %}><i class="bi bi-check2"></i> Save readings</button>
+        <a class="btn btn-outline-secondary" href="{% url 'data' %}">Cancel</a>
+      </div>
+    </div>
+  </form>
+{% endblock %}

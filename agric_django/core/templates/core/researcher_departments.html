@@ -1,0 +1,62 @@
+{% extends "core/base.html" %}
+{% block title %}Departments · ARPMS{% endblock %}
+{% block heading %}Departments{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'researchers' %}"><i class="bi bi-arrow-left"></i> Researchers</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Organisation</p>
+    <h1 class="mt-1 text-3xl">Departments</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">Add the departments people belong to. A new institution can be recorded in the same form.</p>
+  </div>
+  <div class="grid items-start gap-4 lg:grid-cols-2">
+    <form class="sheet" method="post">
+      <div class="sheet-head"><h2 class="text-lg font-bold">New department</h2></div>
+      <div class="sheet-body">
+        {% csrf_token %}
+        {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+        <div>
+          <label class="form-label" for="institution">Institution</label>
+          <select id="institution" class="desk-input" name="institution">
+            <option value="">Select an existing institution</option>
+            {% for item in institutions %}<option value="{{ item.institution_id }}">{{ item.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="institution-name">Or a new institution</label>
+          <input id="institution-name" class="desk-input" name="institution_name" maxlength="255" placeholder="Institution name">
+        </div>
+        <div>
+          <label class="form-label" for="country-code">Country code</label>
+          <input id="country-code" class="desk-input" name="country_code" maxlength="2" placeholder="KE">
+          <p class="hint">Required only when the institution is new.</p>
+        </div>
+        <div>
+          <label class="form-label" for="name">Department name</label>
+          <input id="name" class="desk-input" name="name" required maxlength="200">
+        </div>
+        <div>
+          <label class="form-label" for="code">Short code</label>
+          <input id="code" class="desk-input" name="code" maxlength="20" placeholder="Optional">
+        </div>
+        <button class="btn btn-garmp" type="submit">Save department</button>
+      </div>
+    </form>
+    <section class="sheet">
+      <div class="sheet-head"><h2 class="text-lg font-bold">Saved departments</h2></div>
+      <div class="sheet-body">
+        {% if departments %}
+          <ul class="grid gap-2">
+            {% for item in departments %}
+              <li class="rounded-2xl border border-clay px-4 py-3">
+                <div class="font-bold">{{ item.name }}</div>
+                <div class="hint">{{ item.institution.name }}{% if item.code %} · {{ item.code }}{% endif %}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-ink/70">No departments yet.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

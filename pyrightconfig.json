@@ -1,0 +1,5 @@
+{
+  "venvPath": "agric_django",
+  "venv": "venv",
+  "extraPaths": ["agric_django"]
+}

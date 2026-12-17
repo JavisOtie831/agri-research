@@ -1,0 +1,91 @@
+{% extends "core/base.html" %}
+{% block title %}{% if researcher %}Edit profile{% else %}New profile{% endif %} · ARPMS{% endblock %}
+{% block heading %}Profile{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'researchers' %}"><i class="bi bi-arrow-left"></i> Researchers</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Credentials</p>
+    <h1 class="mt-1 text-3xl">{% if researcher %}Edit profile{% else %}Issue a profile{% endif %}</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">Select the user, generate a staff ID, and record their name, department, and specializations. Saving publishes this on their profile.</p>
+  </div>
+  <form class="sheet max-w-3xl" method="post">
+    <div class="sheet-body">
+      {% csrf_token %}
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="form-label" for="account">User account</label>
+          <select id="account" class="desk-input" name="user" required>
+            <option value="">Select a user</option>
+            {% for account in accounts %}
+              <option value="{{ account.user_id }}" data-email="{{ account.email }}" {% if posted.user == account.user_id|stringformat:"s" or not posted and researcher and researcher.user_id == account.user_id %}selected{% endif %}>{{ account.username }} · {{ account.email }}</option>
+            {% endfor %}
+          </select>
+          {% if not accounts %}<p class="hint">Every account already has a profile, or no users have been added yet.</p>{% endif %}
+        </div>
+        <div>
+          <label class="form-label" for="title">Title</label>
+          <input id="title" class="desk-input" name="title" maxlength="20" placeholder="Dr" value="{% if posted %}{{ posted.title }}{% elif researcher %}{{ researcher.title }}{% endif %}">
+        </div>
+        <div>
+          <label class="form-label" for="position">Position</label>
+          <input id="position" class="desk-input" name="position" maxlength="100" placeholder="Research officer" value="{% if posted %}{{ posted.position }}{% elif researcher %}{{ researcher.position }}{% endif %}">
+        </div>
+        <div>
+          <label class="form-label" for="first-name">First name</label>
+          <input id="first-name" class="desk-input" name="first_name" required maxlength="100" value="{% if posted %}{{ posted.first_name }}{% elif researcher %}{{ researcher.first_name }}{% endif %}">
+        </div>
+        <div>
+          <label class="form-label" for="last-name">Last name</label>
+          <input id="last-name" class="desk-input" name="last_name" required maxlength="100" value="{% if posted %}{{ posted.last_name }}{% elif researcher %}{{ researcher.last_name }}{% endif %}">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="form-label" for="email">Email</label>
+          <input id="email" class="desk-input" type="email" name="email" maxlength="255" value="{% if posted %}{{ posted.email }}{% elif researcher %}{{ researcher.email }}{% endif %}">
+          <p class="hint">Leave this blank to use the email on the user account.</p>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="form-label" for="staff-number">Staff ID</label>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <input id="staff-number" class="desk-input" name="staff_number" maxlength="40" value="{{ staff_number }}" placeholder="Generate one, or type the ID you issue">
+            <button class="btn btn-outline-secondary shrink-0" type="submit" name="action" value="generate" formnovalidate>Generate</button>
+          </div>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="form-label" for="department">Department</label>
+          <select id="department" class="desk-input" name="department">
+            <option value="">Select a department</option>
+            {% for department in departments %}
+              <option value="{{ department.department_id }}" {% if posted.department == department.department_id|stringformat:"s" or not posted and researcher and researcher.department_id == department.department_id %}selected{% endif %}>{{ department.name }} · {{ department.institution.name }}</option>
+            {% endfor %}
+          </select>
+          <p class="hint"><a class="font-semibold text-leaf" href="{% url 'researcher_departments' %}">Add a department</a> if it is not listed.</p>
+        </div>
+      </div>
+      <fieldset>
+        <legend class="form-label">Specializations</legend>
+        {% if areas %}
+          <div class="choice-grid">
+            {% for area in areas %}
+              <label class="choice"><input type="checkbox" name="areas" value="{{ area.research_area_id }}" {% if area.research_area_id|stringformat:"s" in selected_areas %}checked{% endif %}> {{ area.name }}</label>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="hint"><a class="font-semibold text-leaf" href="{% url 'researcher_areas' %}">Add a specialization</a> before assigning one.</p>
+        {% endif %}
+      </fieldset>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-garmp" type="submit" name="action" value="save">Save profile</button>
+        <a class="btn btn-outline-secondary" href="{% url 'researchers' %}">Cancel</a>
+      </div>
+    </div>
+  </form>
+  <script>
+    const account = document.getElementById("account");
+    const email = document.getElementById("email");
+    account?.addEventListener("change", function () {
+      const chosen = account.selectedOptions[0];
+      if (chosen && chosen.dataset.email && !email.value) email.value = chosen.dataset.email;
+    });
+  </script>
+{% endblock %}

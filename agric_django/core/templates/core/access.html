@@ -1,0 +1,60 @@
+{% extends "core/base.html" %}
+{% block title %}Access · ARPMS{% endblock %}
+{% block heading %}Access{% endblock %}
+{% block content %}
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Grant rights</h1>
+      <p class="mt-1 max-w-3xl text-ink/70">Choose what each account can do. Supervisor and Reviewer can see progress and approve or reject papers. New uploads and decisions then show on the Progress page.</p>
+    </div>
+    {% if actor and not can_review %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="user_id" value="{{ actor.user_id }}">
+        <input type="hidden" name="grant_review" value="1">
+        <button class="btn btn-garmp" type="submit">Give me review access</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="grid gap-4">
+    {% for row in accounts %}
+      <section class="panel p-5">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="user_id" value="{{ row.account.user_id }}">
+          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold">{{ row.account.username }}</h2>
+              <p class="text-sm text-ink/60">{{ row.account.email }}</p>
+            </div>
+            <button class="btn btn-garmp btn-sm" type="submit">Save rights</button>
+          </div>
+          <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {% for role in role_choices %}
+              <label class="flex items-start gap-2 rounded-xl border border-clay px-3 py-2">
+                <input type="checkbox" name="roles" value="{{ role.role_name }}" {% if role.role_name in row.roles %}checked{% endif %}>
+                <span>
+                  <span class="block font-semibold">{{ role.label }}</span>
+                  <span class="block text-sm text-ink/60">
+                    {% if role.role_name == 'supervisor' or role.role_name == 'report_reviewer' or role.role_name == 'research_director' or role.role_name == 'super_admin' %}
+                      See progress and review decisions.
+                    {% elif role.role_name == 'researcher' or role.role_name == 'principal_investigator' %}
+                      Upload papers and see their own changes.
+                    {% elif role.role_name == 'finance_officer' %}
+                      See budgets. Cannot edit research or review papers.
+                    {% elif role.role_name == 'external_collaborator' %}
+                      Read assigned work only.
+                    {% else %}
+                      Review within this role.
+                    {% endif %}
+                  </span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </form>
+      </section>
+    {% endfor %}
+  </div>
+{% endblock %}

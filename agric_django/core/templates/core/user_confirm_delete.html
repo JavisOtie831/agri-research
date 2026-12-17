@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Delete {{ account.username }} · ARPMS{% endblock %}
+{% block heading %}Delete user{% endblock %}
+{% block content %}
+  <div class="panel max-w-xl p-6">
+    <p>Delete <strong>{{ account.username }}</strong> ({{ account.email }})? This runs in a transaction and is rolled back if the database rejects it.</p>
+    <form class="mt-5 flex flex-wrap gap-2" method="post">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Delete user</button>
+      <a class="btn btn-outline-secondary" href="{% url 'user_detail' account.user_id %}">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

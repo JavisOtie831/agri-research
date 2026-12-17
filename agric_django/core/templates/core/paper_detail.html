@@ -1,0 +1,113 @@
+{% extends "core/base.html" %}
+{% block title %}{{ submission.title }} · ARPMS{% endblock %}
+{% block heading %}Paper{% endblock %}
+{% block content %}
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <a class="text-sm font-semibold text-leaf" href="{% url 'papers' %}">Back to papers</a>
+      <h1 class="mt-2 text-2xl font-bold tracking-tight">{{ submission.title }}</h1>
+      <p class="mt-1 text-ink/70">Submitted by {{ submission.submitted_by.username }} on {{ submission.created_at|date:"N j, Y, P" }}.</p>
+    </div>
+    <div>
+      {% if submission.status == 'approved' %}
+        <span class="badge text-bg-success">Accepted</span>
+      {% elif submission.status == 'rejected' %}
+        <span class="badge text-bg-danger">Rejected</span>
+      {% else %}
+        <span class="badge text-bg-secondary">Submitted</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="panel mb-4 p-5">
+    {% if submission.summary %}<p class="mb-4">{{ submission.summary }}</p>{% endif %}
+    <dl class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">File</dt>
+        <dd class="mt-1"><a class="font-semibold text-leaf" href="{% url 'paper_download' submission.submission_id %}">{{ submission.file_name }}</a></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">Type</dt>
+        <dd class="mt-1">{{ submission.mime_type }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-ink/50">Size</dt>
+        <dd class="mt-1">{{ submission.file_size_bytes|filesizeformat }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="panel mb-4 p-5">
+    <h2 class="text-lg font-bold">Status and corrections</h2>
+    {% for review in reviews %}
+      <article class="mt-4 rounded-2xl border border-clay p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <strong>{{ review.reviewer.username }}</strong>
+          <span class="text-sm text-ink/60">{{ review.decided_at|date:"N j, Y, P" }}</span>
+        </div>
+        <p class="mt-2">
+          {% if review.decision == 'approved' %}
+            <span class="badge text-bg-success">Accepted</span>
+          {% else %}
+            <span class="badge text-bg-danger">Rejected</span>
+          {% endif %}
+          {% if review.feedback_user %}
+            <span class="text-sm text-ink/60">Sent to {{ review.feedback_user.username }}</span>
+          {% endif %}
+        </p>
+        {% if review.corrections %}
+          <h3 class="mt-3 text-sm font-bold uppercase tracking-wide text-ink/50">Where to correct</h3>
+          <p class="mt-1 whitespace-pre-wrap">{{ review.corrections }}</p>
+        {% endif %}
+        <h3 class="mt-3 text-sm font-bold uppercase tracking-wide text-ink/50">Feedback</h3>
+        <p class="mt-1 whitespace-pre-wrap">{{ review.comments }}</p>
+      </article>
+    {% empty %}
+      <p class="mt-2 text-ink/70">No decision yet. Accept or reject the paper and say where to correct.</p>
+    {% endfor %}
+  </section>
+
+  {% if can_decide %}
+    <section class="panel p-5">
+      <h2 class="text-lg font-bold">Review this paper</h2>
+      <p class="mt-1 text-sm text-ink/70">The other person sees Accepted or Rejected, the correction note, and an email.</p>
+      <form class="mt-4 grid gap-4" method="post" x-data="{ sending: false }" @submit="if (sending) { $event.preventDefault() } else { sending = true }">
+        {% csrf_token %}
+        <input type="hidden" name="row_version" value="{{ submission.row_version }}">
+        {% if review_error %}<div class="alert alert-danger" role="alert">{{ review_error }}</div>{% endif %}
+        <fieldset>
+          <legend class="form-label">Status</legend>
+          <div class="flex flex-wrap gap-4">
+            <label class="flex items-center gap-2"><input type="radio" name="decision" value="approved" required> Accept</label>
+            <label class="flex items-center gap-2"><input type="radio" name="decision" value="rejected"> Reject</label>
+          </div>
+        </fieldset>
+        {% if is_owner %}
+          <div>
+            <label class="form-label" for="feedback-user">Send the status to</label>
+            <select id="feedback-user" class="desk-input" name="feedback_user" required>
+              <option value="">Choose the other person</option>
+              {% for person in recipients %}
+                <option value="{{ person.user_id }}">{{ person.username }} · {{ person.email }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% else %}
+          <p class="text-sm text-ink/70">This goes to {{ submission.submitted_by.username }} ({{ submission.submitted_by.email }}).</p>
+        {% endif %}
+        <div>
+          <label class="form-label" for="corrections">Where to correct</label>
+          <textarea id="corrections" class="desk-input" name="corrections" rows="4" maxlength="4000" placeholder="Name the section, table, or page they should change."></textarea>
+          <p class="form-text mt-1">Required when you reject the paper.</p>
+        </div>
+        <div>
+          <label class="form-label" for="feedback">Feedback</label>
+          <textarea id="feedback" class="desk-input" name="comments" rows="4" required maxlength="4000"></textarea>
+        </div>
+        <div>
+          <button class="btn btn-garmp" type="submit" :disabled="sending">Send status and corrections</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}
