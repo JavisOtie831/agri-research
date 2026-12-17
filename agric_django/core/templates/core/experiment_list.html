@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% block title %}Experiments · ARPMS{% endblock %}
+{% block heading %}Experiments{% endblock %}
+{% block content %}
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="kicker">Field and lab</p>
+      <h1 class="mt-1 text-3xl">Experiments</h1>
+      <p class="mt-2 max-w-2xl text-ink/70">Record a measurement and the page draws a line for each treatment over time, plus a bar of the treatment means.</p>
+    </div>
+    {% if can_add %}
+      <a class="btn btn-garmp" href="{% url 'experiment_new' %}">New experiment</a>
+    {% endif %}
+  </div>
+  {% if experiments %}
+    <div class="grid gap-3 sm:grid-cols-2">
+      {% for experiment in experiments %}
+        <a class="panel block p-5 hover:border-gold" href="{% url 'experiment_detail' experiment.experiment_id %}">
+          <div class="text-xs font-bold uppercase tracking-[0.14em] text-gold">{{ experiment.experiment_code }}</div>
+          <div class="display mt-2 text-2xl">{{ experiment.title }}</div>
+          <p class="mt-2 text-ink/70">{{ experiment.project.project_code }} · {{ experiment.site.name }} · {{ experiment.get_status_display }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="sheet">
+      <div class="sheet-body text-center">
+        <h2 class="text-xl">No experiments yet</h2>
+        <p class="text-ink/70">Open a project first, then add an experiment on one of its sites.</p>
+        <a class="btn btn-outline-secondary" href="{% url 'projects' %}">Projects</a>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

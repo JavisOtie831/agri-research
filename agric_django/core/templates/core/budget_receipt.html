@@ -1,0 +1,71 @@
+{% extends "core/base.html" %}
+{% block title %}{{ receipt.receipt_no }} · ARPMS{% endblock %}
+{% block heading %}Receipt{% endblock %}
+{% block extra_head %}
+  <style>
+    @media print {
+      aside, header, .no-print { display: none !important; }
+      .min-h-screen { display: block !important; }
+      body, main { background: #fff !important; max-width: none !important; }
+    }
+  </style>
+{% endblock %}
+{% block content %}
+  <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
+    <a class="back-link" href="{% url 'budgets' %}"><i class="bi bi-arrow-left"></i> Budgets</a>
+    <div class="flex gap-2">
+      <button class="btn btn-outline-secondary" type="button" onclick="window.print()">Print</button>
+      <a class="btn btn-garmp" href="{% url 'budget_receipt_pdf' receipt.receipt_id %}">Download PDF</a>
+    </div>
+  </div>
+  <article class="sheet mx-auto max-w-xl overflow-hidden">
+    <div class="bg-pine px-6 py-5 text-sand">
+      <div class="text-xs font-bold uppercase tracking-[0.16em] text-sand/70">Official receipt</div>
+      <div class="display mt-1 text-3xl">{{ receipt.receipt_no }}</div>
+      <p class="mt-1 text-sand/80">{{ receipt.issued_at|date:"Y-m-d H:i" }}</p>
+    </div>
+    <div class="sheet-body">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <div class="text-sm text-ink/60">Person</div>
+          <div class="text-xl font-bold">{{ receipt.person_name }}</div>
+        </div>
+        <div>
+          <div class="text-sm text-ink/60">Amount</div>
+          <div class="text-xl font-bold">{{ amount }}</div>
+        </div>
+      </div>
+      <dl class="grid gap-3 text-sm">
+        <div>
+          <dt class="text-ink/60">Date and time</dt>
+          <dd class="font-semibold">{{ receipt.issued_at|date:"Y-m-d H:i T" }}</dd>
+        </div>
+        <div>
+          <dt class="text-ink/60">Description</dt>
+          <dd>{{ receipt.description }}</dd>
+        </div>
+        <div>
+          <dt class="text-ink/60">Project</dt>
+          <dd>{% if receipt.project %}{{ receipt.project.project_code }} · {{ receipt.project.title }}{% else %}—{% endif %}</dd>
+        </div>
+        <div>
+          <dt class="text-ink/60">Debit</dt>
+          <dd>{{ receipt.debit_account }}</dd>
+        </div>
+        <div>
+          <dt class="text-ink/60">Credit</dt>
+          <dd>{{ receipt.credit_account }}</dd>
+        </div>
+        <div>
+          <dt class="text-ink/60">Journal entry</dt>
+          <dd>{{ receipt.entry.entry_no|default:"—" }}</dd>
+        </div>
+        <div>
+          <dt class="text-ink/60">Issued by</dt>
+          <dd>{{ receipt.issued_by.username|default:"—" }}</dd>
+        </div>
+      </dl>
+      <p class="text-sm text-ink/60">This receipt records one balanced debit and credit for the person and amount above.</p>
+    </div>
+  </article>
+{% endblock %}

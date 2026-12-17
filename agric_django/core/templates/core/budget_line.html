@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+{% block title %}Allocate budget · ARPMS{% endblock %}
+{% block heading %}Allocate{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'budgets' %}"><i class="bi bi-arrow-left"></i> Budgets</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Budget line</p>
+    <h1 class="mt-1 text-3xl">Allocate an amount</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">This is the ceiling for the year. Payments posted against it reduce what is still available.</p>
+  </div>
+  <form class="sheet max-w-3xl" method="post">
+    <div class="sheet-body">
+      {% csrf_token %}
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <div>
+        <label class="form-label" for="project">Project</label>
+        <select id="project" class="desk-input" name="project" required>
+          <option value="">Select a project</option>
+          {% for project in projects %}
+            <option value="{{ project.project_id }}" {% if posted.project == project.project_id|stringformat:"s" or not posted and selected_project == project.project_id|stringformat:"s" %}selected{% endif %}>{{ project.project_code }} · {{ project.title }}</option>
+          {% endfor %}
+        </select>
+        {% if not projects %}<p class="hint"><a class="font-semibold text-leaf" href="{% url 'project_new' %}">Open a project</a> before allocating funds.</p>{% endif %}
+      </div>
+      <div>
+        <label class="form-label" for="category">Category</label>
+        <input id="category" class="desk-input" name="category" required maxlength="100" list="category-list" placeholder="Field work" value="{{ posted.category }}">
+        <datalist id="category-list">
+          {% for category in categories %}
+            <option value="{{ category.name }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label class="form-label" for="year">Fiscal year</label>
+          <input id="year" class="desk-input" name="fiscal_year" required inputmode="numeric" value="{% if posted %}{{ posted.fiscal_year }}{% else %}{{ year }}{% endif %}">
+        </div>
+        <div>
+          <label class="form-label" for="amount">Amount</label>
+          <input id="amount" class="desk-input" name="amount" required inputmode="decimal" value="{{ posted.amount }}">
+        </div>
+        <div>
+          <label class="form-label" for="currency">Currency</label>
+          <input id="currency" class="desk-input" name="currency" required maxlength="3" value="{% if posted.currency %}{{ posted.currency }}{% else %}USD{% endif %}">
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="notes">Notes</label>
+        <textarea id="notes" class="desk-input" name="notes" rows="3">{{ posted.notes }}</textarea>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-garmp" type="submit">Save allocation</button>
+        <a class="btn btn-outline-secondary" href="{% url 'budgets' %}">Cancel</a>
+      </div>
+    </div>
+  </form>
+{% endblock %}

@@ -30,6 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <style>
@@ -132,7 +133,7 @@
             <div class="px-3 pb-1 text-xs font-bold uppercase tracking-wide text-sand/50">{{ group.name }}</div>
             <div class="grid gap-0.5">
               {% for item in group.items %}
-                <a class="nav-link {% if request.resolver_match.url_name == item.slug or item.slug == 'papers' and 'paper' in request.resolver_match.url_name or item.slug == 'data' and 'data' in request.resolver_match.url_name or item.slug == 'researchers' and 'researcher' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url item.slug %}">
+                <a class="nav-link {% if request.resolver_match.url_name == item.slug or item.slug == 'papers' and 'paper' in request.resolver_match.url_name or item.slug == 'data' and 'data' in request.resolver_match.url_name or item.slug == 'researchers' and 'researcher' in request.resolver_match.url_name or item.slug == 'projects' and 'project' in request.resolver_match.url_name or item.slug == 'budgets' and 'budget' in request.resolver_match.url_name or item.slug == 'experiments' and 'experiment' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url item.slug %}">
                   <i class="bi {{ item.icon }}"></i> {{ item.title }}
                 </a>
               {% endfor %}

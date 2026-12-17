@@ -52,8 +52,11 @@ EDIT_MEMBER_ROLES = frozenset({
 
 
 def can_view_project(*, roles: set[str], is_member: bool, is_pi: bool) -> bool:
-    """A researcher sees their own projects. Finance and directors see all."""
-    if roles & (READ_ALL | {FINANCE_OFFICER}):
+    """A researcher sees their own projects. Finance and directors see all.
+
+    An account with no role yet is the office desk, so it sees every project.
+    """
+    if not roles or roles & (READ_ALL | {FINANCE_OFFICER}):
         return True
     return is_member or is_pi
 
@@ -66,6 +69,8 @@ def can_edit_project(
     is_pi: bool,
 ) -> bool:
     """Finance and external collaborators do not edit research content."""
+    if not roles:
+        return True
     if not (roles & RESEARCH_WRITERS):
         return False
     if roles & READ_ALL:
@@ -78,6 +83,22 @@ def can_edit_project(
 
 
 def can_approve_expense(*, roles: set[str]) -> bool:
+    if not roles:
+        return True
+    return bool(roles & {FINANCE_OFFICER, SUPER_ADMIN, RESEARCH_DIRECTOR})
+
+
+def can_open_project(*, roles: set[str]) -> bool:
+    """Open a new project. Finance does not write research records."""
+    if not roles:
+        return True
+    return bool(roles & RESEARCH_WRITERS)
+
+
+def can_post_ledger(*, roles: set[str]) -> bool:
+    """Finance, a director, or an account with no role yet can post the books."""
+    if not roles:
+        return True
     return bool(roles & {FINANCE_OFFICER, SUPER_ADMIN, RESEARCH_DIRECTOR})
 
 

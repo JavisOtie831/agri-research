@@ -1,0 +1,99 @@
+{% extends "core/base.html" %}
+{% block title %}New experiment · ARPMS{% endblock %}
+{% block heading %}New experiment{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'experiments' %}"><i class="bi bi-arrow-left"></i> Experiments</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Trial</p>
+    <h1 class="mt-1 text-3xl">Plan an experiment</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">Pick the project and the site. You can add a site or a crop here if it is not in the list yet.</p>
+  </div>
+  <form class="sheet max-w-3xl" method="post">
+    <div class="sheet-body">
+      {% csrf_token %}
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <div>
+        <label class="form-label" for="project">Project</label>
+        <select id="project" class="desk-input" name="project" required>
+          <option value="">Select a project</option>
+          {% for project in projects %}
+            <option value="{{ project.project_id }}" {% if posted.project == project.project_id|stringformat:"s" or not posted and selected_project == project.project_id|stringformat:"s" %}selected{% endif %}>{{ project.project_code }} · {{ project.title }}</option>
+          {% endfor %}
+        </select>
+        {% if not projects %}<p class="hint"><a class="font-semibold text-leaf" href="{% url 'project_new' %}">Open a project</a> you can edit before adding an experiment.</p>{% endif %}
+      </div>
+      <div>
+        <label class="form-label" for="title">Title</label>
+        <input id="title" class="desk-input" name="title" required maxlength="300" value="{{ posted.title }}">
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="site">Existing site</label>
+          <select id="site" class="desk-input" name="site">
+            <option value="">Select a site</option>
+            {% for site in sites %}
+              <option value="{{ site.site_id }}" {% if posted.site == site.site_id|stringformat:"s" %}selected{% endif %}>{{ site.name }} · {{ site.country_code }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="site-name">Or a new site</label>
+          <input id="site-name" class="desk-input" name="site_name" maxlength="200" placeholder="Site name" value="{{ posted.site_name }}">
+        </div>
+        <div>
+          <label class="form-label" for="country">Country code</label>
+          <input id="country" class="desk-input" name="country_code" maxlength="2" placeholder="KE" value="{{ posted.country_code }}">
+        </div>
+        <div>
+          <label class="form-label" for="site-type">Site type</label>
+          <select id="site-type" class="desk-input" name="site_type">
+            {% for value, label in site_types %}
+              <option value="{{ value }}" {% if posted.site_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="crop">Existing crop</label>
+          <select id="crop" class="desk-input" name="crop">
+            <option value="">None</option>
+            {% for crop in crops %}
+              <option value="{{ crop.crop_id }}" {% if posted.crop == crop.crop_id|stringformat:"s" %}selected{% endif %}>{{ crop.common_name }}{% if crop.variety %} {{ crop.variety }}{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="crop-name">Or a new crop</label>
+          <input id="crop-name" class="desk-input" name="crop_name" maxlength="100" value="{{ posted.crop_name }}">
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="design">Design</label>
+          <input id="design" class="desk-input" name="design" maxlength="40" placeholder="RCBD" value="{{ posted.design }}">
+        </div>
+        <div>
+          <label class="form-label" for="season">Season</label>
+          <input id="season" class="desk-input" name="season" maxlength="40" placeholder="Long rains 2026" value="{{ posted.season }}">
+        </div>
+        <div>
+          <label class="form-label" for="start">Start</label>
+          <input id="start" class="desk-input" type="date" name="start_date" value="{{ posted.start_date }}">
+        </div>
+        <div>
+          <label class="form-label" for="end">End</label>
+          <input id="end" class="desk-input" type="date" name="end_date" value="{{ posted.end_date }}">
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="hypothesis">Hypothesis</label>
+        <textarea id="hypothesis" class="desk-input" name="hypothesis" rows="3">{{ posted.hypothesis }}</textarea>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-garmp" type="submit">Save experiment</button>
+        <a class="btn btn-outline-secondary" href="{% url 'experiments' %}">Cancel</a>
+      </div>
+    </div>
+  </form>
+{% endblock %}

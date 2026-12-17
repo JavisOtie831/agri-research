@@ -1,0 +1,22 @@
+{% if rows %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Account</th>
+        <th>Debit</th>
+        <th>Credit</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.code }} {{ row.name }}</td>
+          <td>{{ row.debit }}</td>
+          <td>{{ row.credit }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="mt-2 text-sm text-ink/60">{{ empty }}</p>
+{% endif %}

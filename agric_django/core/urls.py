@@ -1,6 +1,6 @@
 from django.urls import path
 
-from core import access_views, agdata_views, paper_views, researcher_views, views
+from core import access_views, agdata_views, experiment_views, finance_views, paper_views, project_views, researcher_views, views
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
@@ -36,11 +36,20 @@ urlpatterns = [
     path("researchers/<int:researcher_id>/", researcher_views.researcher_profile, name="researcher_profile"),
     path("researchers/<int:researcher_id>/edit/", researcher_views.researcher_form, name="researcher_edit"),
     path("researchers/<int:researcher_id>/card/", researcher_views.researcher_card, name="researcher_card"),
-    path("projects/", views.module_page, {"slug": "projects"}, name="projects"),
+    path("projects/", project_views.project_list, name="projects"),
+    path("projects/new/", project_views.project_form, name="project_new"),
+    path("projects/<int:project_id>/", project_views.project_detail, name="project_detail"),
     path("proposals/", views.module_page, {"slug": "proposals"}, name="proposals"),
     path("tasks/", views.module_page, {"slug": "tasks"}, name="tasks"),
-    path("experiments/", views.module_page, {"slug": "experiments"}, name="experiments"),
-    path("budgets/", views.module_page, {"slug": "budgets"}, name="budgets"),
+    path("experiments/", experiment_views.experiment_list, name="experiments"),
+    path("experiments/new/", experiment_views.experiment_form, name="experiment_new"),
+    path("experiments/<int:experiment_id>/", experiment_views.experiment_detail, name="experiment_detail"),
+    path("budgets/", finance_views.budget_home, name="budgets"),
+    path("budgets/line/", finance_views.budget_line, name="budget_line"),
+    path("budgets/entry/", finance_views.budget_entry, name="budget_entry"),
+    path("budgets/sheet/", finance_views.budget_sheet, name="budget_sheet"),
+    path("budgets/receipts/<int:receipt_id>/", finance_views.budget_receipt, name="budget_receipt"),
+    path("budgets/receipts/<int:receipt_id>/pdf/", finance_views.budget_receipt_pdf, name="budget_receipt_pdf"),
     path("reports/", views.module_page, {"slug": "reports"}, name="reports"),
     path("publications/", views.module_page, {"slug": "publications"}, name="publications"),
     path("notifications/", views.module_page, {"slug": "notifications"}, name="notifications"),

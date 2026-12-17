@@ -95,7 +95,7 @@ MODULES = {
         "title": "Budgets",
         "group": "Finance",
         "icon": "bi-cash-stack",
-        "summary": "Allocated funds by project and fiscal year.",
+        "summary": "Allocations, debits, credits, the balance sheet, and receipts.",
         "columns": ["Year", "Amount", "Currency"],
         "queryset": lambda: Budget.objects.select_related("project").order_by("-fiscal_year"),
         "row": lambda record: [

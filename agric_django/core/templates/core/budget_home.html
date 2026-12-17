@@ -1,0 +1,162 @@
+{% extends "core/base.html" %}
+{% block title %}Budgets · ARPMS{% endblock %}
+{% block heading %}Budgets{% endblock %}
+{% block content %}
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="kicker">Finance</p>
+      <h1 class="mt-1 text-3xl">Budgets and the books</h1>
+      <p class="mt-2 max-w-2xl text-ink/70">Allocate a line, then post each amount as a debit and a credit. Payments reduce what is left on the line and issue a receipt. Convert any amount into Kenyan shillings with the latest published rate.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if can_post %}
+        <a class="btn btn-garmp" href="{% url 'budget_entry' %}"><i class="bi bi-journal-plus"></i> Post entry</a>
+        <a class="btn btn-outline-secondary" href="{% url 'budget_line' %}">Allocate</a>
+      {% endif %}
+      {% if sees_books %}
+        <a class="btn btn-outline-secondary" href="{% url 'budget_sheet' %}">Balance sheet</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="panel mb-6 p-5">
+    <h2 class="text-lg font-bold">Currency converter</h2>
+    <p class="mt-1 max-w-2xl text-sm text-ink/70">
+      {% if rate_date %}
+        Kenyan shillings and the other currencies use reference rates published {{ rate_date }} by the {{ rate_source }}.
+      {% else %}
+        Choose an amount and the currencies. The shilling rate is loaded when the rate list is available.
+      {% endif %}
+    </p>
+    {% if rate_error %}<div class="alert alert-danger mt-3" role="alert">{{ rate_error }}</div>{% endif %}
+    {% if currencies %}
+      <form class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end" method="get">
+        <div>
+          <label class="form-label" for="convert-amount">Amount</label>
+          <input id="convert-amount" class="desk-input" name="amount" inputmode="decimal" required value="{{ convert_amount }}">
+        </div>
+        <div>
+          <label class="form-label" for="convert-from">From</label>
+          <select id="convert-from" class="desk-input" name="from">
+            {% for currency in currencies %}
+              <option value="{{ currency.code }}" {% if currency.code == convert_from %}selected{% endif %}>{{ currency.code }} · {{ currency.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="convert-to">To</label>
+          <select id="convert-to" class="desk-input" name="to">
+            {% for currency in currencies %}
+              <option value="{{ currency.code }}" {% if currency.code == convert_to %}selected{% endif %}>{{ currency.code }} · {{ currency.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-garmp" type="submit">Convert</button>
+      </form>
+    {% endif %}
+    {% if conversion %}
+      <div class="mt-4 rounded-2xl bg-sand px-4 py-4">
+        <div class="text-sm text-ink/60">{{ conversion.amount }}</div>
+        <div class="mt-1 text-2xl font-bold">{{ conversion.result }}</div>
+        <p class="mt-1 text-sm text-ink/70">1 {{ conversion.source }} = {{ conversion.rate }} {{ conversion.target }}</p>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if sees_books %}
+    <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {% for card in book_cards %}
+        <a class="panel block p-5 hover:border-leaf" href="{% url 'budget_sheet' %}?currency={{ card.currency }}">
+          <div class="text-sm font-semibold text-ink/60">{{ card.currency }} cash</div>
+          <div class="mt-2 text-2xl font-bold">{{ card.cash }}</div>
+          <div class="mt-1 text-sm text-ink/60">Surplus {{ card.surplus }}</div>
+          <div class="mt-2 text-sm {% if card.balanced %}text-leaf{% else %}text-danger{% endif %}">
+            {% if card.balanced %}Debits equal credits{% else %}The books are out of balance{% endif %}
+          </div>
+        </a>
+      {% endfor %}
+      {% for total in currency_totals %}
+        <div class="panel p-5">
+          <div class="text-sm font-semibold text-ink/60">{{ total.currency }} still available</div>
+          <div class="mt-2 text-2xl font-bold">{{ total.available }}</div>
+          <div class="mt-1 text-sm text-ink/60">Allocated {{ total.allocated }} · spent {{ total.spent }}</div>
+          {% if total.in_shillings and total.currency != "KES" %}
+            <div class="mt-1 text-sm text-ink/60">{{ total.in_shillings }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <section class="panel mb-6 p-5">
+    <h2 class="text-lg font-bold">Budget lines</h2>
+    {% if lines %}
+      <div class="mt-4 overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Category</th>
+              <th>Year</th>
+              <th>Allocated</th>
+              <th>Spent</th>
+              <th>Pending</th>
+              <th>Available</th>
+              {% if rate_date %}<th>In shillings</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for line in lines %}
+              <tr>
+                <td><a class="font-semibold text-leaf" href="{% url 'project_detail' line.budget.project_id %}">{{ line.budget.project.project_code }}</a></td>
+                <td>{{ line.budget.budget_category.name }}</td>
+                <td>{{ line.budget.fiscal_year }}</td>
+                <td>{{ line.allocated }}</td>
+                <td>{{ line.spent }}</td>
+                <td>{{ line.pending }}</td>
+                <td class="font-semibold">{{ line.available }}</td>
+                {% if rate_date %}<td>{{ line.in_shillings }}</td>{% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-3 text-ink/70">No budget lines yet. Open a project, then allocate an amount for the year.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel p-5">
+    <h2 class="text-lg font-bold">Receipts</h2>
+    {% if receipts %}
+      <div class="mt-4 overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Number</th>
+              <th>When</th>
+              <th>Person</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for receipt in receipts %}
+              <tr>
+                <td class="font-semibold">{{ receipt.receipt_no }}</td>
+                <td>{{ receipt.issued_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ receipt.person_name }}</td>
+                <td>{{ receipt.currency }} {{ receipt.amount }}</td>
+                <td class="text-right">
+                  <a class="btn btn-outline-secondary btn-sm" href="{% url 'budget_receipt' receipt.receipt_id %}">Open</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-3 text-ink/70">A receipt is created each time you post a debit and a credit.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "core/base.html" %}
+{% block title %}Post entry · ARPMS{% endblock %}
+{% block heading %}Post entry{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'budgets' %}"><i class="bi bi-arrow-left"></i> Budgets</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Double entry</p>
+    <h1 class="mt-1 text-3xl">Debit one account, credit another</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">The two sides are the same amount. A payment also draws down the budget line and writes a receipt with the date, time, person, and amount.</p>
+  </div>
+  <form class="sheet max-w-3xl" method="post" id="entry-form">
+    <div class="sheet-body">
+      {% csrf_token %}
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <div>
+        <label class="form-label" for="kind">Kind</label>
+        <select id="kind" class="desk-input" name="kind">
+          <option value="payment" {% if posted.kind == "payment" or not posted %}selected{% endif %}>Payment</option>
+          <option value="receipt" {% if posted.kind == "receipt" %}selected{% endif %}>Receipt of funds</option>
+          <option value="transfer" {% if posted.kind == "transfer" %}selected{% endif %}>Transfer</option>
+        </select>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="debit">Debit</label>
+          <select id="debit" class="desk-input" name="debit" required>
+            {% for account in accounts %}
+              <option value="{{ account.account_id }}" data-code="{{ account.code }}" {% if posted.debit == account.account_id|stringformat:"s" %}selected{% endif %}>{{ account.code }} {{ account.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="credit">Credit</label>
+          <select id="credit" class="desk-input" name="credit" required>
+            {% for account in accounts %}
+              <option value="{{ account.account_id }}" data-code="{{ account.code }}" {% if posted.credit == account.account_id|stringformat:"s" %}selected{% endif %}>{{ account.code }} {{ account.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="amount">Amount</label>
+          <input id="amount" class="desk-input" name="amount" required inputmode="decimal" value="{{ posted.amount }}">
+        </div>
+        <div>
+          <label class="form-label" for="currency">Currency</label>
+          <input id="currency" class="desk-input" name="currency" maxlength="3" value="{% if posted.currency %}{{ posted.currency }}{% else %}USD{% endif %}">
+          <p class="hint">A budget line replaces this with its own currency.</p>
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="person">Person</label>
+        <input id="person" class="desk-input" name="person" required maxlength="200" placeholder="Who was paid, or who handed in the funds" value="{{ posted.person }}">
+      </div>
+      <div>
+        <label class="form-label" for="description">Description</label>
+        <input id="description" class="desk-input" name="description" required maxlength="300" value="{{ posted.description }}">
+      </div>
+      <div>
+        <label class="form-label" for="issued-at">Date and time</label>
+        <input id="issued-at" class="desk-input" type="datetime-local" name="issued_at" value="{% if posted.issued_at %}{{ posted.issued_at }}{% else %}{{ now_value }}{% endif %}">
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="project">Project</label>
+          <select id="project" class="desk-input" name="project">
+            <option value="">None</option>
+            {% for project in projects %}
+              <option value="{{ project.project_id }}" {% if posted.project == project.project_id|stringformat:"s" %}selected{% endif %}>{{ project.project_code }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="budget">Budget line</label>
+          <select id="budget" class="desk-input" name="budget">
+            <option value="">None</option>
+            {% for budget in budgets %}
+              <option value="{{ budget.budget_id }}" data-currency="{{ budget.currency }}" data-project="{{ budget.project_id }}" {% if posted.budget == budget.budget_id|stringformat:"s" %}selected{% endif %}>{{ budget.project.project_code }} · {{ budget.budget_category.name }} · {{ budget.fiscal_year }}</option>
+            {% endfor %}
+          </select>
+          <p class="hint">Required for a payment.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-garmp" type="submit">Post and issue receipt</button>
+        <a class="btn btn-outline-secondary" href="{% url 'budgets' %}">Cancel</a>
+      </div>
+    </div>
+  </form>
+  <script>
+    const kind = document.getElementById("kind");
+    const debit = document.getElementById("debit");
+    const credit = document.getElementById("credit");
+    const presets = { payment: ["5000", "1000"], receipt: ["1000", "4000"] };
+    function choose(select, code) {
+      const option = [...select.options].find((item) => item.dataset.code === code);
+      if (option) select.value = option.value;
+    }
+    kind?.addEventListener("change", function () {
+      const pair = presets[kind.value];
+      if (pair) {
+        choose(debit, pair[0]);
+        choose(credit, pair[1]);
+      }
+    });
+    if (!{{ posted|yesno:"true,false" }}) kind.dispatchEvent(new Event("change"));
+    document.getElementById("budget")?.addEventListener("change", function (event) {
+      const chosen = event.target.selectedOptions[0];
+      if (!chosen || !chosen.dataset.currency) return;
+      document.getElementById("currency").value = chosen.dataset.currency;
+      if (chosen.dataset.project) document.getElementById("project").value = chosen.dataset.project;
+    });
+  </script>
+{% endblock %}

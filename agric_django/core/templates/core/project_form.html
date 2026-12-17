@@ -1,0 +1,70 @@
+{% extends "core/base.html" %}
+{% block title %}New project · ARPMS{% endblock %}
+{% block heading %}New project{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'projects' %}"><i class="bi bi-arrow-left"></i> Projects</a>
+  <div class="mt-4 mb-5">
+    <p class="kicker">Draft</p>
+    <h1 class="mt-1 text-3xl">Open a project</h1>
+    <p class="mt-2 max-w-2xl text-ink/70">The code is issued when you save. The investigator is added as the principal investigator.</p>
+  </div>
+  <form class="sheet max-w-3xl" method="post">
+    <div class="sheet-body">
+      {% csrf_token %}
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <div>
+        <label class="form-label" for="title">Title</label>
+        <input id="title" class="desk-input" name="title" required maxlength="300" value="{{ posted.title }}">
+      </div>
+      <div>
+        <label class="form-label" for="investigator">Principal investigator</label>
+        <select id="investigator" class="desk-input" name="investigator" required>
+          <option value="">Select a researcher</option>
+          {% for person in investigators %}
+            <option value="{{ person.researcher_id }}" {% if posted.investigator == person.researcher_id|stringformat:"s" %}selected{% endif %}>{{ person.first_name }} {{ person.last_name }}{% if person.department %} · {{ person.department.name }}{% endif %}</option>
+          {% endfor %}
+        </select>
+        {% if not investigators %}<p class="hint"><a class="font-semibold text-leaf" href="{% url 'researcher_new' %}">Add a researcher profile</a> first.</p>{% endif %}
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="priority">Priority</label>
+          <select id="priority" class="desk-input" name="priority">
+            {% for value, label in priorities %}
+              <option value="{{ value }}" {% if posted.priority == value or not posted and value == "medium" %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="area">Research area</label>
+          <select id="area" class="desk-input" name="research_area">
+            <option value="">None</option>
+            {% for area in areas %}
+              <option value="{{ area.research_area_id }}" {% if posted.research_area == area.research_area_id|stringformat:"s" %}selected{% endif %}>{{ area.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="start">Start</label>
+          <input id="start" class="desk-input" type="date" name="start_date" value="{{ posted.start_date }}">
+        </div>
+        <div>
+          <label class="form-label" for="end">End</label>
+          <input id="end" class="desk-input" type="date" name="end_date" value="{{ posted.end_date }}">
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="abstract">Abstract</label>
+        <textarea id="abstract" class="desk-input" name="abstract" rows="3">{{ posted.abstract }}</textarea>
+      </div>
+      <div>
+        <label class="form-label" for="objectives">Objectives</label>
+        <textarea id="objectives" class="desk-input" name="objectives" rows="3">{{ posted.objectives }}</textarea>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-garmp" type="submit">Open project</button>
+        <a class="btn btn-outline-secondary" href="{% url 'projects' %}">Cancel</a>
+      </div>
+    </div>
+  </form>
+{% endblock %}

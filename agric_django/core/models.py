@@ -2115,3 +2115,131 @@ class WebExtract(models.Model):
 
     def __str__(self):
         return str(self.page_title or self.source_url)
+
+
+class LedgerAccount(models.Model):
+    class AccountType(models.TextChoices):
+        ASSET = _text_choice("asset", "Asset")
+        LIABILITY = _text_choice("liability", "Liability")
+        EQUITY = _text_choice("equity", "Equity")
+        INCOME = _text_choice("income", "Income")
+        EXPENSE = _text_choice("expense", "Expense")
+
+    account_id = models.SmallAutoField(primary_key=True)
+    code = models.CharField(max_length=10, unique=True)
+    name = models.CharField(max_length=120)
+    account_type = models.CharField(max_length=20, choices=AccountType.choices)
+    is_active = models.BooleanField(default=_as_default(True))
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        managed = False
+        db_table = '"research"."ledger_accounts"'
+        ordering = ["code"]
+
+    def __str__(self):
+        return f"{self.code} {self.name}"
+
+
+class JournalEntry(models.Model):
+    entry_id = models.BigAutoField(primary_key=True)
+    entry_no = models.CharField(max_length=30, unique=True)
+    entry_at = models.DateTimeField()
+    description = models.CharField(max_length=300)
+    currency = models.CharField(max_length=3, default="USD")
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="ledger_entries",
+    )
+    budget = models.ForeignKey(
+        Budget,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="ledger_entries",
+    )
+    expense = models.ForeignKey(
+        Expense,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="ledger_entries",
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="created_by",
+        related_name="journal_entries",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        managed = False
+        db_table = '"research"."journal_entries"'
+        ordering = ["-entry_at"]
+
+    def __str__(self):
+        return str(self.entry_no)
+
+
+class JournalLine(models.Model):
+    line_id = models.BigAutoField(primary_key=True)
+    entry = models.ForeignKey(JournalEntry, on_delete=models.CASCADE, related_name="lines")
+    account = models.ForeignKey(LedgerAccount, on_delete=models.RESTRICT, related_name="lines")
+    debit = models.DecimalField(max_digits=15, decimal_places=2, default=_as_default(0))
+    credit = models.DecimalField(max_digits=15, decimal_places=2, default=_as_default(0))
+
+    class Meta:
+        managed = False
+        db_table = '"research"."journal_lines"'
+
+    def __str__(self):
+        return f"{self.account} {self.debit} / {self.credit}"
+
+
+class FinanceReceipt(models.Model):
+    receipt_id = models.BigAutoField(primary_key=True)
+    receipt_no = models.CharField(max_length=40, unique=True)
+    issued_at = models.DateTimeField()
+    person_name = models.CharField(max_length=200)
+    amount = models.DecimalField(max_digits=15, decimal_places=2, validators=POSITIVE_MONEY)
+    currency = models.CharField(max_length=3, default="USD")
+    description = models.CharField(max_length=300)
+    debit_account = models.CharField(max_length=160)
+    credit_account = models.CharField(max_length=160)
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="finance_receipts",
+    )
+    entry = models.ForeignKey(
+        JournalEntry,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="receipts",
+    )
+    issued_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="issued_by",
+        related_name="issued_receipts",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        managed = False
+        db_table = '"research"."finance_receipts"'
+        ordering = ["-issued_at"]
+
+    def __str__(self):
+        return str(self.receipt_no)

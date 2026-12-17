@@ -1,0 +1,122 @@
+{% extends "core/base.html" %}
+{% block title %}Balance sheet · ARPMS{% endblock %}
+{% block heading %}Balance sheet{% endblock %}
+{% block extra_head %}
+  <style>
+    @media print {
+      aside, header, .no-print { display: none !important; }
+      .min-h-screen { display: block !important; }
+      body, main { background: #fff !important; }
+    }
+  </style>
+{% endblock %}
+{% block content %}
+  <div class="no-print mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <a class="back-link" href="{% url 'budgets' %}"><i class="bi bi-arrow-left"></i> Budgets</a>
+      <h1 class="mt-3 text-3xl">Balance sheet</h1>
+      <p class="mt-2 max-w-2xl text-ink/70">Trial balance first, then assets against liabilities, equity, and the surplus. {{ currency }} as of {{ as_of|date:"Y-m-d H:i" }}.</p>
+    </div>
+    <button class="btn btn-outline-secondary" type="button" onclick="window.print()">Print</button>
+  </div>
+
+  {% if currencies|length > 1 %}
+    <form class="no-print mb-4 flex flex-wrap items-end gap-2" method="get">
+      <div>
+        <label class="form-label" for="currency">Currency</label>
+        <select id="currency" class="desk-input" name="currency" onchange="this.form.submit()">
+          {% for code in currencies %}
+            <option value="{{ code }}" {% if code == currency %}selected{% endif %}>{{ code }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  {% endif %}
+
+  <section class="panel mb-6 p-5">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-lg font-bold">Trial balance</h2>
+      {% if trial.balanced %}
+        <span class="badge text-bg-success">Debits equal credits</span>
+      {% else %}
+        <span class="badge text-bg-danger">Out of balance</span>
+      {% endif %}
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Type</th>
+            <th>Debit</th>
+            <th>Credit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in trial.rows %}
+            <tr>
+              <td>{{ row.code }} {{ row.name }}</td>
+              <td>{{ row.account_type|capfirst }}</td>
+              <td>{{ row.debit }}</td>
+              <td>{{ row.credit }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="2">Totals</th>
+            <th>{{ trial.debit_total }}</th>
+            <th>{{ trial.credit_total }}</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel p-5">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-lg font-bold">Statement of financial position</h2>
+      {% if sheet.equation_ok %}
+        <span class="badge text-bg-success">Assets equal liabilities and equity</span>
+      {% else %}
+        <span class="badge text-bg-danger">The two sides do not match</span>
+      {% endif %}
+    </div>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div>
+        <h3 class="font-bold">Assets</h3>
+        {% include "core/budget_side.html" with rows=sheet.assets empty="No asset balances yet." %}
+      </div>
+      <div class="grid gap-6">
+        <div>
+          <h3 class="font-bold">Liabilities</h3>
+          {% include "core/budget_side.html" with rows=sheet.liabilities empty="No liabilities." %}
+        </div>
+        <div>
+          <h3 class="font-bold">Equity</h3>
+          {% include "core/budget_side.html" with rows=sheet.equity empty="No equity balances yet." %}
+          <table class="table">
+            <tbody>
+              <tr>
+                <td>{{ sheet.surplus_name }} for the period</td>
+                <td>{{ sheet.surplus_debit }}</td>
+                <td>{{ sheet.surplus_credit }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="mt-4 grid gap-2 border-t border-clay pt-4 sm:grid-cols-2">
+      <div>
+        <div class="text-sm text-ink/60">Debit column</div>
+        <div class="text-xl font-bold">{{ sheet.debit_total }}</div>
+      </div>
+      <div>
+        <div class="text-sm text-ink/60">Credit column</div>
+        <div class="text-xl font-bold">{{ sheet.credit_total }}</div>
+      </div>
+    </div>
+    <p class="mt-4 text-ink/70">Income {{ sheet.income }} minus expenses {{ sheet.expenses }} is the {{ sheet.surplus_name|lower }} of {{ sheet.surplus }}. Net assets {{ sheet.net_assets }}. Liabilities and equity {{ sheet.net_claims }}.</p>
+  </section>
+{% endblock %}

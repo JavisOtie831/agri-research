@@ -1,0 +1,153 @@
+{% extends "core/base.html" %}
+{% block title %}{{ experiment.experiment_code }} · ARPMS{% endblock %}
+{% block heading %}Experiment{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'experiments' %}"><i class="bi bi-arrow-left"></i> Experiments</a>
+  <div class="mt-4 mb-6">
+    <p class="kicker">{{ experiment.experiment_code }}</p>
+    <h1 class="mt-1 text-3xl">{{ experiment.title }}</h1>
+    <p class="mt-2 text-ink/70">{{ experiment.project.project_code }} · {{ experiment.site.name }}{% if experiment.crop %} · {{ experiment.crop }}{% endif %} · {{ experiment.get_status_display }}</p>
+    {% if experiment.hypothesis %}<p class="mt-3 max-w-3xl text-ink/80">{{ experiment.hypothesis }}</p>{% endif %}
+  </div>
+
+  {% if can_edit %}
+    <section class="panel mb-6 p-5">
+      <h2 class="text-lg font-bold">Add a measurement</h2>
+      <form class="mt-4 grid gap-4" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="measure">
+        {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="form-label" for="parameter">Parameter</label>
+            <input id="parameter" class="desk-input" name="parameter" required maxlength="100" placeholder="Yield">
+          </div>
+          <div>
+            <label class="form-label" for="value">Value</label>
+            <input id="value" class="desk-input" name="value" required inputmode="decimal">
+          </div>
+          <div>
+            <label class="form-label" for="unit">Unit</label>
+            <input id="unit" class="desk-input" name="unit" maxlength="30" placeholder="t/ha">
+          </div>
+          <div>
+            <label class="form-label" for="measured-at">Date and time</label>
+            <input id="measured-at" class="desk-input" type="datetime-local" name="measured_at" value="{{ now_value }}">
+          </div>
+          <div>
+            <label class="form-label" for="treatment">Treatment</label>
+            <select id="treatment" class="desk-input" name="treatment">
+              <option value="">Whole experiment</option>
+              {% for treatment in treatments %}
+                <option value="{{ treatment.treatment_id }}">{{ treatment.treatment_code }} · {{ treatment.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="new-treatment">Or a new treatment</label>
+            <input id="new-treatment" class="desk-input" name="new_treatment" maxlength="200" placeholder="Fertilizer">
+          </div>
+        </div>
+        <label class="form-check"><input type="checkbox" name="is_control"> Mark a new treatment as the control</label>
+        <div>
+          <label class="form-label" for="remarks">Remarks</label>
+          <input id="remarks" class="desk-input" name="remarks" maxlength="500">
+        </div>
+        <div>
+          <button class="btn btn-garmp" type="submit">Add to the chart</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+
+  {% if chart_summaries %}
+    {{ charts|json_script:"experiment-charts" }}
+    <div class="grid gap-4">
+      {% for chart in chart_summaries %}
+        <section class="panel p-5">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold">{{ chart.parameter }}{% if chart.unit %} ({{ chart.unit }}){% endif %}</h2>
+              <p class="text-sm text-ink/70">{{ chart.count }} readings · mean {{ chart.mean|floatformat:4 }} · min {{ chart.minimum|floatformat:4 }} · max {{ chart.maximum|floatformat:4 }}</p>
+            </div>
+          </div>
+          <div class="mt-4 grid gap-4 lg:grid-cols-2">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wide text-ink/50">Over time</h3>
+              <canvas id="line-{{ forloop.counter0 }}" aria-label="{{ chart.parameter }} over time"></canvas>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wide text-ink/50">Treatment means</h3>
+              <canvas id="bar-{{ forloop.counter0 }}" aria-label="{{ chart.parameter }} by treatment"></canvas>
+            </div>
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+      const palette = ["#1a6842", "#a68456", "#0e2419", "#3d8f73", "#6b4f2a", "#9f2d2d"];
+      const charts = JSON.parse(document.getElementById("experiment-charts").textContent);
+      charts.forEach(function (chart, index) {
+        const datasets = chart.datasets.map(function (dataset, datasetIndex) {
+          const color = palette[datasetIndex % palette.length];
+          return { label: dataset.label, data: dataset.data, borderColor: color, backgroundColor: color, spanGaps: true, tension: 0.2 };
+        });
+        new Chart(document.getElementById("line-" + index), {
+          type: "line",
+          data: { labels: chart.labels, datasets: datasets },
+          options: { responsive: true, scales: { y: { beginAtZero: false } } }
+        });
+        new Chart(document.getElementById("bar-" + index), {
+          type: "bar",
+          data: {
+            labels: chart.averages.map(function (item) { return item.label; }),
+            datasets: [{
+              label: "Mean",
+              data: chart.averages.map(function (item) { return item.value; }),
+              backgroundColor: chart.averages.map(function (_, itemIndex) { return palette[itemIndex % palette.length]; })
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+      });
+    </script>
+  {% else %}
+    <section class="sheet mb-6">
+      <div class="sheet-body">
+        <h2 class="text-xl">No chart yet</h2>
+        <p class="text-ink/70">Add a numeric measurement. Each parameter gets a line over time and a bar of the treatment means.</p>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="panel mt-4 p-5">
+    <h2 class="text-lg font-bold">Readings</h2>
+    {% if measurements %}
+      <div class="mt-3 overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Parameter</th>
+              <th>Treatment</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in measurements %}
+              <tr>
+                <td>{{ row.measured_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ row.parameter }}</td>
+                <td>{{ row.treatment.name|default:"Whole experiment" }}</td>
+                <td>{{ row.value_numeric }}{% if row.unit %} {{ row.unit }}{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-3 text-ink/70">No readings yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

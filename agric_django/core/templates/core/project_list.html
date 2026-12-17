@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+{% block title %}Projects · ARPMS{% endblock %}
+{% block heading %}Projects{% endblock %}
+{% block content %}
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="kicker">Research</p>
+      <h1 class="mt-1 text-3xl">Projects</h1>
+      <p class="mt-2 max-w-2xl text-ink/70">A project holds the experiments and the budget lines. New projects open as drafts.</p>
+    </div>
+    {% if can_open %}
+      <a class="btn btn-garmp" href="{% url 'project_new' %}"><i class="bi bi-folder-plus"></i> New project</a>
+    {% endif %}
+  </div>
+  {% if projects %}
+    <div class="grid gap-3">
+      {% for project in projects %}
+        <a class="panel block p-5 hover:border-gold" href="{% url 'project_detail' project.project_id %}">
+          <div class="text-xs font-bold uppercase tracking-[0.14em] text-gold">{{ project.project_code }}</div>
+          <div class="display mt-2 text-2xl">{{ project.title }}</div>
+          <p class="mt-2 text-ink/70">{{ project.get_status_display }} · {{ project.principal_investigator.first_name }} {{ project.principal_investigator.last_name }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="sheet">
+      <div class="sheet-body text-center">
+        <h2 class="text-xl">No projects yet</h2>
+        <p class="text-ink/70">Open one after a researcher profile exists. The principal investigator is chosen from those profiles.</p>
+        {% if can_open %}
+          <a class="btn btn-garmp" href="{% url 'project_new' %}">New project</a>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}
