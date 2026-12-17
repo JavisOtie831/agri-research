@@ -105,9 +105,50 @@
     select.desk-input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #a68456 50%), linear-gradient(135deg, #a68456 50%, transparent 50%); background-position: calc(100% - 18px) 1.15rem, calc(100% - 12px) 1.15rem; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 2.2rem; }
     .id-card { background: radial-gradient(120% 80% at 100% 0%, #1a6842 0%, #0e2419 55%); color: #f3eee4; border-radius: 22px; padding: 1.4rem 1.4rem 1.2rem; min-height: 210px; box-shadow: 0 20px 40px rgba(14, 36, 25, 0.18); }
     .id-card .staff-no { font-family: Fraunces, Georgia, serif; font-size: 1.65rem; letter-spacing: 0.04em; }
+    .nav-link.is-active { background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,.05)); box-shadow: inset 3px 0 0 #e4c48a; color: #fff; }
+    .desk-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      padding: 1.5rem 1.6rem;
+      color: #f6f1e6;
+      background:
+        radial-gradient(80% 120% at 100% 0%, rgba(228, 196, 138, .45), transparent 55%),
+        radial-gradient(70% 90% at 0% 100%, rgba(47, 140, 90, .55), transparent 50%),
+        linear-gradient(135deg, #143528 0%, #0e2419 58%, #1a6842 100%);
+      box-shadow: 0 22px 50px rgba(14, 36, 25, 0.18);
+    }
+    .desk-hero h1 { color: #fff; margin: 0.2rem 0 0.35rem; font-size: clamp(1.8rem, 3vw, 2.4rem); }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .hero-pill { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.1); border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.85rem; font-weight: 700; }
+    .stat-grid { display: grid; gap: 0.9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 1024px) { .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .stat-card {
+      display: block;
+      background: #fffdf9;
+      border: 1px solid #e4d9c6;
+      border-radius: 22px;
+      padding: 1rem 1.05rem 0.95rem;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 12px 30px rgba(14, 36, 25, 0.05);
+      transition: transform .16s ease, border-color .16s ease;
+    }
+    .stat-card:hover { transform: translateY(-2px); border-color: #1a6842; }
+    .stat-icon { width: 2.2rem; height: 2.2rem; border-radius: 12px; display: grid; place-items: center; background: #eef6f1; color: #1a6842; }
+    .stat-value { font-family: Fraunces, Georgia, serif; font-size: 2rem; line-height: 1; margin-top: 0.7rem; }
+    .chart-grid { display: grid; gap: 1rem; }
+    @media (min-width: 1024px) { .chart-grid { grid-template-columns: 0.9fr 1.2fr; } }
+    .chart-box { position: relative; height: 280px; }
+    .meter { height: 8px; border-radius: 999px; background: #efe7d8; overflow: hidden; }
+    .meter > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1a6842, #d7b27a); }
+    .dark .stat-card { background: #17211c; border-color: rgba(255,255,255,.08); }
+    .dark .stat-icon { background: rgba(255,255,255,.08); color: #e4c48a; }
+    .dark .meter { background: rgba(255,255,255,.08); }
     @media (max-width: 640px) {
       .sheet-head, .sheet-body { padding-left: 1rem; padding-right: 1rem; }
       main.mx-auto { padding: 0.85rem; }
+      .desk-hero { padding: 1.15rem; }
     }
   </style>
 </head>
@@ -180,7 +221,7 @@
           </form>
         </div>
       </header>
-      <main class="mx-auto w-full max-w-6xl p-4 md:p-6">
+      <main class="mx-auto w-full max-w-7xl p-4 md:p-6">
         {% if messages %}
           {% for message in messages %}
             <div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>

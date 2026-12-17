@@ -1,11 +1,84 @@
 {% extends "core/base.html" %}
 {% block title %}Dashboard · ARPMS{% endblock %}
 {% block heading %}Dashboard{% endblock %}
+{% block extra_head %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
 {% block content %}
-  <div class="mb-6">
-    <h1 class="text-2xl font-bold tracking-tight">Research desk</h1>
-    <p class="mt-1 max-w-2xl text-ink/70">Projects, people, experiments, and spending for the agricultural research office.</p>
+  {{ chart_projects|json_script:"chart-projects" }}
+  {{ chart_experiments|json_script:"chart-experiments" }}
+  {{ chart_registers|json_script:"chart-registers" }}
+
+  <section class="desk-hero mb-6">
+    <p class="kicker" style="color:#e4c48a">Office overview</p>
+    <h1>Research desk</h1>
+    <p class="max-w-xl text-sand/85">Projects, people, experiments, and spending, with the live shape of the desk beside the numbers.</p>
+    <div class="hero-meta mt-4">
+      <span class="hero-pill">{{ active_user_count }} of {{ user_count }} users active</span>
+      <span class="hero-pill">{{ project_count }} projects</span>
+      <span class="hero-pill">{{ experiment_count }} experiments</span>
+    </div>
+  </section>
+
+  <div class="stat-grid mb-6">
+    <a class="stat-card" href="{% url 'user_list' %}">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold text-ink/60">Users</div>
+        <div class="stat-icon"><i class="bi bi-people"></i></div>
+      </div>
+      <div class="stat-value">{{ user_count }}</div>
+      <div class="mt-3 meter" aria-hidden="true"><span style="width: {{ active_share }}%"></span></div>
+      <div class="mt-2 text-sm text-ink/60">{{ active_user_count }} active · {{ active_share }}%</div>
+    </a>
+    <a class="stat-card" href="{% url 'researchers' %}">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold text-ink/60">Researchers</div>
+        <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
+      </div>
+      <div class="stat-value">{{ researcher_count }}</div>
+      <div class="mt-2 text-sm text-ink/60">Registered profiles</div>
+    </a>
+    <a class="stat-card" href="{% url 'projects' %}">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold text-ink/60">Projects</div>
+        <div class="stat-icon"><i class="bi bi-folder2-open"></i></div>
+      </div>
+      <div class="stat-value">{{ project_count }}</div>
+      <div class="mt-2 text-sm text-ink/60">{{ proposal_count }} in the proposal path · {{ task_count }} tasks</div>
+    </a>
+    <a class="stat-card" href="{% url 'experiments' %}">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-semibold text-ink/60">Experiments</div>
+        <div class="stat-icon"><i class="bi bi-bezier2"></i></div>
+      </div>
+      <div class="stat-value">{{ experiment_count }}</div>
+      <div class="mt-2 text-sm text-ink/60">{{ publication_count }} publications · {{ paper_count }} papers</div>
+    </a>
   </div>
+
+  <div class="chart-grid mb-6">
+    <section class="panel p-5">
+      <h2 class="text-lg font-bold">Project pipeline</h2>
+      <p class="mb-3 text-sm text-ink/60">How registered projects sit, from draft through completion.</p>
+      <div class="chart-box"><canvas id="projectChart" aria-label="Project status chart"></canvas></div>
+    </section>
+    <section class="panel p-5">
+      <h2 class="text-lg font-bold">Desk volume</h2>
+      <p class="mb-3 text-sm text-ink/60">Records currently held in each register.</p>
+      <div class="chart-box"><canvas id="registerChart" aria-label="Register volume chart"></canvas></div>
+    </section>
+  </div>
+
+  <section class="panel mb-6 p-5">
+    <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold">Experiment status</h2>
+        <p class="text-sm text-ink/60">Planned, running, finished, and stopped trials.</p>
+      </div>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'experiments' %}">Open experiments</a>
+    </div>
+    <div class="chart-box" style="height:220px"><canvas id="experimentChart" aria-label="Experiment status chart"></canvas></div>
+  </section>
 
   <section class="panel mb-6 p-5">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -31,30 +104,7 @@
     </div>
   </section>
 
-  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <a class="panel block p-5 hover:border-leaf" href="{% url 'user_list' %}">
-      <div class="text-sm font-semibold text-ink/60">Users</div>
-      <div class="mt-2 text-3xl font-bold">{{ user_count }}</div>
-      <div class="mt-1 text-sm text-ink/60">{{ active_user_count }} active</div>
-    </a>
-    <a class="panel block p-5 hover:border-leaf" href="{% url 'researchers' %}">
-      <div class="text-sm font-semibold text-ink/60">Researchers</div>
-      <div class="mt-2 text-3xl font-bold">{{ researcher_count }}</div>
-      <div class="mt-1 text-sm text-ink/60">Registered profiles</div>
-    </a>
-    <a class="panel block p-5 hover:border-leaf" href="{% url 'projects' %}">
-      <div class="text-sm font-semibold text-ink/60">Projects</div>
-      <div class="mt-2 text-3xl font-bold">{{ project_count }}</div>
-      <div class="mt-1 text-sm text-ink/60">{{ task_count }} tasks</div>
-    </a>
-    <a class="panel block p-5 hover:border-leaf" href="{% url 'experiments' %}">
-      <div class="text-sm font-semibold text-ink/60">Experiments</div>
-      <div class="mt-2 text-3xl font-bold">{{ experiment_count }}</div>
-      <div class="mt-1 text-sm text-ink/60">{{ publication_count }} publications</div>
-    </a>
-  </div>
-
-  <div class="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
+  <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
     <section class="panel p-5">
       <div class="mb-4 flex items-center justify-between gap-3">
         <h2 class="text-lg font-bold">Recent users</h2>
@@ -97,13 +147,71 @@
     <section class="panel p-5">
       <h2 class="text-lg font-bold">Open a register</h2>
       <ul class="mt-3 grid gap-2">
-        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'proposals' %}"><span>Proposals</span><i class="bi bi-chevron-right text-ink/40"></i></a></li>
+        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'proposals' %}"><span>Proposals</span><span class="text-sm text-ink/60">{{ proposal_count }}</span></a></li>
         <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'tasks' %}"><span>Tasks</span><span class="text-sm text-ink/60">{{ task_count }}</span></a></li>
         <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'budgets' %}"><span>Budgets</span><span class="text-sm text-ink/60">{{ budget_count }}</span></a></li>
+        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'papers' %}"><span>Papers</span><span class="text-sm text-ink/60">{{ paper_count }}</span></a></li>
         <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'reports' %}"><span>Reports</span><span class="text-sm text-ink/60">{{ report_count }}</span></a></li>
         <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'publications' %}"><span>Publications</span><span class="text-sm text-ink/60">{{ publication_count }}</span></a></li>
-        <li><a class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-sand" href="{% url 'notifications' %}"><span>Notifications</span><i class="bi bi-chevron-right text-ink/40"></i></a></li>
       </ul>
     </section>
   </div>
+
+  <script>
+    (function () {
+      const ink = "#5c675f";
+      const grid = "rgba(23, 33, 28, 0.08)";
+      const palette = ["#1a6842", "#0e2419", "#d7b27a", "#3d8f86", "#8c4a3a", "#245c8a", "#6b5b95", "#c47b4a", "#7d8b74"];
+      function read(id) {
+        return JSON.parse(document.getElementById(id).textContent);
+      }
+      const projects = read("chart-projects");
+      const registers = read("chart-registers");
+      const experiments = read("chart-experiments");
+      const projectColors = projects.empty ? ["#e4d9c6"] : palette;
+      new Chart(document.getElementById("projectChart"), {
+        type: "doughnut",
+        data: {
+          labels: projects.labels,
+          datasets: [{ data: projects.values, backgroundColor: projectColors, borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          cutout: "68%",
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, color: ink, font: { family: "Source Sans 3" } } } }
+        }
+      });
+      new Chart(document.getElementById("registerChart"), {
+        type: "bar",
+        data: {
+          labels: registers.labels,
+          datasets: [{ label: "Records", data: registers.values, backgroundColor: "#1a6842", borderRadius: 8, maxBarThickness: 28 }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: ink, font: { size: 11 } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { precision: 0, color: ink }, grid: { color: grid } }
+          }
+        }
+      });
+      new Chart(document.getElementById("experimentChart"), {
+        type: "bar",
+        data: {
+          labels: experiments.labels,
+          datasets: [{ label: "Experiments", data: experiments.values, backgroundColor: experiments.empty ? "#e4d9c6" : ["#d7b27a", "#1a6842", "#0e2419", "#8c4a3a"], borderRadius: 8, maxBarThickness: 36 }]
+        },
+        options: {
+          indexAxis: "y",
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { precision: 0, color: ink }, grid: { color: grid } },
+            y: { ticks: { color: ink }, grid: { display: false } }
+          }
+        }
+      });
+    })();
+  </script>
 {% endblock %}

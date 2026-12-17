@@ -6,7 +6,7 @@ from django.contrib.auth.hashers import make_password
 from django.core.mail import BadHeaderError
 from django.core.paginator import Paginator
 from django.db import IntegrityError
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
@@ -26,7 +26,17 @@ from core.forms import PasswordCodeForm, ResearchUserForm, SetPasswordForm
 from core.paper_views import assigned_role_names, role_choices
 from core.papers import replace_roles
 from core.masking import mask_email
-from core.models import Activity, Budget, Experiment, Project, Publication, Report, Researcher, User
+from core.models import (
+    Activity,
+    Budget,
+    Experiment,
+    PaperSubmission,
+    Project,
+    Publication,
+    Report,
+    Researcher,
+    User,
+)
 from core.permissions import REVIEW_ROLES, can_see_all_progress, role_names
 from core.progress import recent_changes
 from core.otp import PURPOSE_CHANGE, PURPOSE_RESET, consume_otp, issue_otp
@@ -96,26 +106,80 @@ def logout_view(request):
     return redirect("login")
 
 
+def _status_chart(model, choices):
+    tallies = {
+        row["status"]: row["total"]
+        for row in model.objects.values("status").annotate(total=Count("pk"))
+    }
+    labels = [str(label) for _value, label in choices]
+    values = [tallies.get(value, 0) for value, _label in choices]
+    if sum(values) == 0:
+        return {"labels": ["Nothing recorded yet"], "values": [1], "empty": True}
+    return {"labels": labels, "values": values, "empty": False}
+
+
 @login_required
 @staff_required
 def dashboard(request):
     recent_users = User.objects.order_by("-created_at")[:6]
     account = research_account_for(request.user)
     roles = role_names(request.user)
+    user_count = User.objects.count()
+    active_user_count = User.objects.filter(is_active=True).count()
+    researcher_count = Researcher.objects.count()
+    project_count = Project.objects.count()
+    experiment_count = Experiment.objects.count()
+    task_count = Activity.objects.count()
+    budget_count = Budget.objects.count()
+    report_count = Report.objects.count()
+    publication_count = Publication.objects.count()
+    proposal_count = Project.objects.filter(
+        status__in=("draft", "submitted", "under_review", "returned", "approved", "rejected")
+    ).count()
+    paper_count = PaperSubmission.objects.count()
     context = {
-        "user_count": User.objects.count(),
-        "active_user_count": User.objects.filter(is_active=True).count(),
-        "researcher_count": Researcher.objects.count(),
-        "project_count": Project.objects.count(),
-        "experiment_count": Experiment.objects.count(),
-        "task_count": Activity.objects.count(),
-        "budget_count": Budget.objects.count(),
-        "report_count": Report.objects.count(),
-        "publication_count": Publication.objects.count(),
+        "user_count": user_count,
+        "active_user_count": active_user_count,
+        "researcher_count": researcher_count,
+        "project_count": project_count,
+        "experiment_count": experiment_count,
+        "task_count": task_count,
+        "budget_count": budget_count,
+        "report_count": report_count,
+        "publication_count": publication_count,
+        "proposal_count": proposal_count,
+        "paper_count": paper_count,
         "recent_users": recent_users,
         "changes": recent_changes(account, roles, limit=8),
         "sees_all": can_see_all_progress(roles=roles),
         "can_review": account is not None and bool(roles & REVIEW_ROLES),
+        "chart_projects": _status_chart(Project, Project.Status.choices),
+        "chart_experiments": _status_chart(Experiment, Experiment.Status.choices),
+        "chart_registers": {
+            "labels": [
+                "Researchers",
+                "Projects",
+                "Proposals",
+                "Experiments",
+                "Tasks",
+                "Papers",
+                "Budgets",
+                "Reports",
+                "Publications",
+            ],
+            "values": [
+                researcher_count,
+                project_count,
+                proposal_count,
+                experiment_count,
+                task_count,
+                paper_count,
+                budget_count,
+                report_count,
+                publication_count,
+            ],
+        },
+        "active_share": round((active_user_count / user_count) * 100) if user_count else 0,
     }
     return render(request, "core/dashboard.html", context)
 
