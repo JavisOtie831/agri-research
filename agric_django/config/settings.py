@@ -37,12 +37,35 @@ _load_env(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-f6t7@@&&vqwd@i_udtmi(c37i!1!&-spz(2aw7z7)91%pjw8b)"
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-f6t7@@&&vqwd@i_udtmi(c37i!1!&-spz(2aw7z7)91%pjw8b)",
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Set DJANGO_DEBUG=0 on the public host.
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") not in ("0", "false", "False")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if RENDER_EXTERNAL_HOSTNAME:
+    render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
+
+if RENDER_EXTERNAL_HOSTNAME:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
@@ -60,6 +83,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -94,20 +118,53 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'agric',
-        'USER': 'postgres',
-        'PASSWORD': '12Javis#10',
-        'HOST': 'localhost',
-        'PORT': '5432',
-        'OPTIONS': {
-            'pool': {'min_size': 1, 'max_size': 8},
-            'options': '-c search_path=django_app,research,public',
-        },
+def _postgres(name, user, password, host, port, sslmode=None):
+    options = {"options": "-c search_path=django_app,research,public"}
+    if sslmode:
+        options["sslmode"] = sslmode
+    config = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": name,
+        "USER": user,
+        "PASSWORD": password,
+        "HOST": host,
+        "PORT": port,
+        "OPTIONS": options,
     }
-}
+    if host in ("localhost", "127.0.0.1"):
+        config["OPTIONS"]["pool"] = {"min_size": 1, "max_size": 8}
+    return config
+
+
+def _database_from_url(url):
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    parsed = urlparse(url)
+    query = parse_qs(parsed.query)
+    sslmode = (query.get("sslmode") or ["require"])[0]
+    return _postgres(
+        unquote(parsed.path.lstrip("/")),
+        unquote(parsed.username or ""),
+        unquote(parsed.password or ""),
+        parsed.hostname or "",
+        str(parsed.port or "5432"),
+        sslmode=sslmode,
+    )
+
+
+_database_url = os.environ.get("DATABASE_URL", "").strip()
+if _database_url:
+    DATABASES = {"default": _database_from_url(_database_url)}
+else:
+    DATABASES = {
+        "default": _postgres(
+            os.environ.get("DB_NAME", "agric"),
+            os.environ.get("DB_USER", "postgres"),
+            os.environ.get("DB_PASSWORD", ""),
+            os.environ.get("DB_HOST", "localhost"),
+            os.environ.get("DB_PORT", "5432"),
+        )
+    }
 
 
 # Password validation
@@ -145,6 +202,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "media/"
 

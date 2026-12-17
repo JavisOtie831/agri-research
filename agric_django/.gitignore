@@ -1,5 +1,8 @@
 .env
+.neon-url
+sql/local_users.sql
 __pycache__/
 *.pyc
 db.sqlite3
 media/
+staticfiles/
